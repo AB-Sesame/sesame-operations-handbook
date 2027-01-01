@@ -1,0 +1,2447 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Sesame · Cẩm nang vận hành</title>
+        <script id="handbook-template-redirect">
+            window.location.replace('../index.html' + window.location.hash);
+        </script>
+        <style>
+            __FONT__ :root {
+                color-scheme: dark;
+                --bg: #0b1019;
+                --nav: #0e1521;
+                --card: #121c2b;
+                --elev: #192538;
+                --line: #263346;
+                --fg: #f1f5fc;
+                --muted: #a0b0c7;
+                --accent: #8bb9ff;
+                --mint: #6fdec4;
+                --active: #1b3151;
+                --cta: #3779f4;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: var(--bg);
+                font:
+                    14px/1.58 'Geist Variable',
+                    system-ui,
+                    sans-serif;
+                color: var(--fg);
+                --rail: 262px;
+            }
+            body.light {
+                color-scheme: light;
+                --bg: #f5f7fc;
+                --nav: white;
+                --card: white;
+                --elev: #edf2fa;
+                --line: #dce3ee;
+                --fg: #132843;
+                --muted: #526783;
+                --accent: #185ace;
+                --mint: #037f6c;
+                --active: #e4eeff;
+            }
+            button,
+            select,
+            input {
+                font: inherit;
+                color: inherit;
+            }
+            button,
+            select,
+            summary,
+            a {
+                cursor: pointer;
+            }
+            button,
+            a,
+            summary {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                text-align: left;
+                border: 0;
+                background: none;
+                border-radius: 9px;
+                text-decoration: none;
+                color: inherit;
+                padding: 9px 12px;
+                transition: background 0.16s;
+            }
+            button:hover,
+            a:hover,
+            summary:hover {
+                background: var(--elev);
+                color: var(--fg);
+            }
+            button:disabled {
+                opacity: 0.4;
+                cursor: default;
+            }
+            button:focus-visible,
+            a:focus-visible,
+            input:focus-visible,
+            summary:focus-visible {
+                outline: 2px solid #61a3ff;
+                outline-offset: 2px;
+            }
+            svg {
+                flex: none;
+            }
+            button svg,
+            a svg,
+            header svg,
+            small svg,
+            .meta svg,
+            summary svg,
+            .label svg,
+            .hint svg {
+                width: 17px;
+                height: 17px;
+                stroke-width: 1.8;
+            }
+            p,
+            h1,
+            h2,
+            h3 {
+                margin: 0;
+            }
+            p {
+                line-height: 1.7;
+            }
+            small,
+            .muted {
+                color: var(--muted);
+            }
+            small {
+                font-size: 12px;
+            }
+            em {
+                font-style: normal;
+            }
+            strong {
+                font-weight: 580;
+            }
+            code {
+                font:
+                    13px/1.6 Consolas,
+                    monospace;
+                overflow-wrap: anywhere;
+                color: var(--accent);
+            }
+            .row,
+            .between,
+            .meta,
+            .label,
+            .bar {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            .between {
+                justify-content: space-between;
+            }
+            .icon {
+                padding: 8px;
+                justify-content: center;
+            }
+            .label,
+            .kicker {
+                font-size: 11px;
+                text-transform: uppercase;
+                font-weight: 640;
+                letter-spacing: 1.35px;
+                color: var(--muted);
+            }
+            .label {
+                margin: 24px 12px 9px;
+            }
+            aside {
+                width: var(--rail);
+                position: fixed;
+                inset: 0 auto 0 0;
+                display: flex;
+                flex-direction: column;
+                border-right: 1px solid var(--line);
+                background: var(--nav);
+                z-index: 10;
+            }
+            .brand {
+                padding: 21px 20px 19px;
+                gap: 11px;
+            }
+            .brand strong {
+                font-size: 22px;
+                letter-spacing: -0.8px;
+                line-height: 1.18;
+            }
+            .brand small {
+                display: block;
+                font-size: 11px;
+                letter-spacing: 0.65px;
+            }
+            .brand svg {
+                width: 36px;
+                height: 36px;
+            }
+            .search {
+                margin: 3px 16px 0;
+                border: 1px solid var(--line);
+                background: var(--card);
+                color: var(--muted);
+                font-size: 13px;
+            }
+            .search kbd {
+                margin-left: auto;
+            }
+            .scroll {
+                padding: 0 13px 20px;
+                flex: 1;
+                overflow: auto;
+                scrollbar-width: thin;
+                scrollbar-color: var(--line) transparent;
+            }
+            kbd {
+                padding: 1px 6px;
+                border-radius: 5px;
+                font-size: 10px;
+                background: var(--elev);
+                border: 1px solid var(--line);
+            }
+            .scroll button,
+            .scroll a {
+                width: 100%;
+                font-size: 13px;
+                color: var(--muted);
+                padding: 10px 11px;
+                font-weight: 500;
+            }
+            .scroll .active,
+            .on {
+                background: var(--active);
+                color: var(--accent);
+            }
+            .scroll button:hover,
+            .scroll a:hover {
+                color: var(--fg);
+            }
+            .scroll .sub {
+                border-left: 1px solid var(--line);
+                margin: 3px 0 8px 19px;
+                padding-left: 9px;
+            }
+            .scroll .sub a {
+                font-weight: 420;
+                font-size: 13px;
+                padding: 8px 10px;
+                line-height: 1.4;
+            }
+            .scroll .sub a.active {
+                font-weight: 580;
+            }
+            .scroll .end {
+                margin-left: auto;
+                width: 14px;
+                height: 14px;
+            }
+            .scroll .group {
+                margin-top: 4px;
+            }
+            .scroll .group span {
+                flex: 1;
+            }
+            .railend {
+                margin: 0 17px;
+                padding: 16px 4px 19px;
+                border-top: 1px solid var(--line);
+                font-size: 12px;
+                color: var(--muted);
+            }
+            .railend b {
+                color: var(--fg);
+                font-weight: 550;
+            }
+            .railend svg {
+                width: 16px;
+                height: 16px;
+                color: var(--mint);
+            }
+            .desktop {
+                margin-left: var(--rail);
+            }
+            header {
+                height: 63px;
+                border-bottom: 1px solid var(--line);
+                padding: 0 clamp(20px, 3vw, 60px);
+                color: var(--muted);
+                font-size: 13px;
+            }
+            .crumb {
+                min-width: 0;
+                white-space: nowrap;
+                overflow: hidden;
+            }
+            .crumb b {
+                color: var(--fg);
+                font-weight: 500;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .crumb svg {
+                width: 14px;
+            }
+            .crumb button {
+                padding: 4px;
+            }
+            .bar {
+                gap: 6px;
+            }
+            .bar button {
+                font-size: 13px;
+            }
+            .sep {
+                height: 21px;
+                width: 1px;
+                background: var(--line);
+                margin: 0 6px;
+            }
+            main {
+                max-width: 1480px;
+                margin: auto;
+                padding: 26px clamp(20px, 3vw, 60px) 40px;
+            }
+            .hero {
+                position: relative;
+                isolation: isolate;
+                overflow: hidden;
+                border-radius: 19px;
+                background:
+                    radial-gradient(
+                        ellipse at 86% 90%,
+                        #17477b 0%,
+                        transparent 43%
+                    ),
+                    linear-gradient(115deg, #152642, #10223d 56%, #112f53);
+                border: 1px solid #284667;
+                padding: 25px 30px;
+                color: white;
+            }
+            .hero .kicker {
+                color: #88e7d6;
+                display: flex;
+                gap: 8px;
+                align-items: center;
+            }
+            .hero .kicker svg {
+                width: 16px;
+                height: 16px;
+            }
+            .hero h1 {
+                font-size: clamp(26px, 2.3vw, 36px);
+                font-weight: 640;
+                letter-spacing: -1.15px;
+                line-height: 1.19;
+                margin: 10px 0;
+            }
+            .hero p {
+                font-size: 14px;
+                line-height: 1.65;
+                color: #c3d3ed;
+                max-width: 640px;
+            }
+            .hero .copy {
+                max-width: 72%;
+            }
+            .art {
+                position: absolute;
+                right: 0;
+                top: 50%;
+                transform: translateY(-50%);
+                height: 109%;
+                width: 34%;
+                z-index: -1;
+            }
+            .meta {
+                gap: 18px;
+                color: #d1dff6;
+                font-size: 12px;
+                flex-wrap: wrap;
+                margin-top: 17px;
+            }
+            .meta span {
+                display: flex;
+                align-items: center;
+                gap: 7px;
+            }
+            .meta svg {
+                width: 15px;
+                height: 15px;
+                color: #9abbed;
+            }
+            .tabs {
+                display: flex;
+                gap: 25px;
+                border-bottom: 1px solid var(--line);
+                margin: 8px 0 24px;
+                overflow-x: auto;
+                scrollbar-width: none;
+            }
+            .tabs button {
+                position: relative;
+                color: var(--muted);
+                white-space: nowrap;
+                font-weight: 530;
+                padding: 16px 2px;
+                font-size: 14px;
+                border-radius: 0;
+            }
+            .tabs button:hover {
+                background: none;
+                color: var(--fg);
+            }
+            .tabs button[aria-pressed='true'] {
+                color: var(--accent);
+                box-shadow: 0 -2px var(--accent) inset;
+            }
+            .pill {
+                background: var(--elev);
+                font-size: 11px;
+                font-weight: 600;
+                padding: 1px 7px;
+                border-radius: 6px;
+                color: var(--muted);
+            }
+            .reader {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) clamp(234px, 23%, 300px);
+                gap: 26px;
+                align-items: start;
+            }
+            .reader article {
+                min-width: 0;
+            }
+            .num {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 7px;
+                font-size: 11px;
+                font-weight: 660;
+                letter-spacing: 0.95px;
+                background: var(--active);
+                color: var(--accent);
+                padding: 4px 9px;
+                flex: none;
+            }
+            .reader h2 {
+                font-size: 22px;
+                line-height: 1.3;
+                font-weight: 620;
+                letter-spacing: -0.48px;
+            }
+            .intro {
+                margin: 10px 0 15px;
+                color: var(--muted);
+                font-size: 14px;
+            }
+            .intro b {
+                color: var(--fg);
+                font-weight: 560;
+            }
+            .picture {
+                border: 1px solid var(--line);
+                background: var(--card);
+                border-radius: 15px;
+                padding: 8px;
+                margin: 0;
+                overflow: hidden;
+            }
+            .snap {
+                position: relative;
+                width: 100%;
+                padding: 0;
+                overflow: hidden;
+                cursor: zoom-in;
+                display: block;
+                background: #fff;
+            }
+            .snap img {
+                display: block;
+                width: 100%;
+                height: auto;
+                aspect-ratio: 1380/910;
+            }
+            .target {
+                position: absolute;
+                border: 2.5px solid #176cec;
+                border-radius: 9px;
+                box-shadow:
+                    0 0 0 2px #ffffffc4,
+                    0 0 0 4000px #04112720;
+                pointer-events: none;
+            }
+            .target:before {
+                content: attr(data-n);
+                position: absolute;
+                background: #0656df;
+                top: 50%;
+                transform: translateY(-50%);
+                left: calc(100% + 8px);
+                width: clamp(21px, 2vw, 30px);
+                aspect-ratio: 1;
+                border-radius: 100%;
+                display: grid;
+                place-items: center;
+                font-weight: 700;
+                color: white;
+                border: 2px solid white;
+                box-shadow: 0 3px 10px #02295a66;
+                font-size: 13px;
+            }
+            .target.left:before {
+                left: auto;
+                right: calc(100% + 8px);
+            }
+            .picture figcaption {
+                padding: 9px 5px 1px;
+                color: var(--muted);
+                font-size: 12px;
+            }
+            .picture figcaption button {
+                padding: 4px;
+                color: var(--accent);
+            }
+            /* Hình minh họa vẽ bằng khung thiết bị để đổi màu theo giao diện sáng, tối và khi in. */
+            .scene {
+                margin: 14px 0 4px;
+                padding: 22px 18px 12px;
+                border: 1px solid var(--line);
+                border-radius: 14px;
+                background:
+                    radial-gradient(
+                            color-mix(in srgb, var(--accent) 22%, transparent)
+                                1px,
+                            transparent 1px
+                        )
+                        0 0/18px 18px,
+                    var(--elev);
+            }
+            .scene-row {
+                display: flex;
+                align-items: flex-start;
+                justify-content: center;
+                gap: 10px;
+            }
+            .scene-node {
+                flex: 0 1 140px;
+                display: grid;
+                justify-items: center;
+                gap: 10px;
+                text-align: center;
+            }
+            .scene-node b {
+                font-size: 13px;
+                font-weight: 560;
+                line-height: 1.4;
+                color: var(--fg);
+            }
+            .scene-arrow {
+                flex: 0 1 130px;
+                height: 112px;
+                display: grid;
+                align-content: center;
+                gap: 7px;
+                text-align: center;
+            }
+            .scene-arrow small {
+                font-size: 12px;
+                line-height: 1.35;
+                color: var(--muted);
+            }
+            .scene-arrow em {
+                justify-self: center;
+                padding: 4px 11px;
+                border: 1px solid var(--line);
+                border-radius: 99px;
+                background: var(--card);
+                font-size: 12px;
+                font-style: normal;
+                color: var(--muted);
+            }
+            .scene-arrow i {
+                position: relative;
+                display: block;
+                height: 2px;
+                border-radius: 2px;
+                background: var(--accent);
+            }
+            .scene-arrow i:after {
+                content: '';
+                position: absolute;
+                right: 0;
+                top: -4px;
+                width: 8px;
+                height: 8px;
+                border: solid var(--accent);
+                border-width: 2px 2px 0 0;
+                transform: rotate(45deg);
+            }
+            .scene figcaption {
+                margin-top: 14px;
+                text-align: center;
+                font-size: 12px;
+                color: var(--muted);
+            }
+            .frame {
+                position: relative;
+                height: 112px;
+                display: grid;
+                place-items: center;
+                color: var(--accent);
+            }
+            .frame:before {
+                content: '';
+                grid-area: 1/1;
+                border: 2.5px solid var(--accent);
+                background: var(--card);
+                box-shadow: 0 8px 20px #0003;
+            }
+            .frame:after {
+                content: '';
+                position: absolute;
+                background: var(--accent);
+            }
+            .frame svg {
+                position: relative;
+                grid-area: 1/1;
+                width: 34px;
+                height: 34px;
+            }
+            .frame.phone:before {
+                width: 64px;
+                height: 110px;
+                border-radius: 15px;
+            }
+            .frame.phone:after {
+                top: 9px;
+                width: 18px;
+                height: 4px;
+                border-radius: 4px;
+            }
+            .frame.kiosk {
+                padding-bottom: 30px;
+            }
+            .frame.kiosk:before {
+                width: 102px;
+                height: 80px;
+                border-radius: 11px;
+            }
+            .frame.kiosk:after {
+                bottom: 0;
+                width: 58px;
+                height: 32px;
+                clip-path: polygon(
+                    42% 0,
+                    58% 0,
+                    58% 78%,
+                    100% 78%,
+                    100% 100%,
+                    0 100%,
+                    0 78%,
+                    42% 78%
+                );
+            }
+            .frame.camera {
+                padding-top: 20px;
+            }
+            .frame.camera:before {
+                width: 92px;
+                height: 86px;
+                border-radius: 14px 14px 46px 46px;
+            }
+            .frame.camera:after {
+                top: 3px;
+                width: 44px;
+                height: 12px;
+                border-radius: 4px 4px 0 0;
+            }
+            .frame.web:before {
+                width: 122px;
+                height: 90px;
+                border-width: 14px 2.5px 2.5px;
+                border-radius: 10px;
+            }
+            .frame.web svg {
+                top: 6px;
+            }
+            .frame.web:after {
+                top: 12px;
+                left: calc(50% - 52px);
+                width: 5px;
+                height: 5px;
+                border-radius: 5px;
+                background: var(--card);
+                box-shadow:
+                    9px 0 var(--card),
+                    18px 0 var(--card);
+            }
+            .frame.server:before {
+                width: 90px;
+                height: 100px;
+                border-radius: 12px;
+            }
+            .frame.server svg {
+                top: -9px;
+            }
+            .frame.server:after {
+                bottom: 19px;
+                width: 62px;
+                height: 3px;
+                border-radius: 3px;
+                box-shadow: 0 7px
+                    color-mix(in srgb, var(--accent) 45%, transparent);
+            }
+            .frame.paper:before {
+                width: 84px;
+                height: 104px;
+                border-radius: 8px;
+                border-color: var(--mint);
+            }
+            .frame.paper {
+                color: var(--mint);
+            }
+            .frame.paper svg {
+                top: -9px;
+            }
+            .frame.paper:after {
+                bottom: 20px;
+                width: 48px;
+                height: 3px;
+                border-radius: 3px;
+                background: color-mix(in srgb, var(--mint) 60%, transparent);
+                box-shadow: 0 7px
+                    color-mix(in srgb, var(--mint) 35%, transparent);
+            }
+            .frame.person:before {
+                width: 92px;
+                height: 92px;
+                border-radius: 50%;
+                background: var(--active);
+            }
+            .frame.person:after {
+                display: none;
+            }
+            .frame.shop:before {
+                width: 112px;
+                height: 92px;
+                border-radius: 8px;
+            }
+            .frame.shop svg {
+                top: 10px;
+            }
+            .frame.shop:after {
+                top: 8px;
+                width: 122px;
+                height: 22px;
+                border-radius: 7px 7px 11px 11px;
+                background: repeating-linear-gradient(
+                    90deg,
+                    var(--accent) 0 14px,
+                    var(--card) 14px 28px
+                );
+                border: 2.5px solid var(--accent);
+            }
+            .steps,
+            .box,
+            details {
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 14px;
+            }
+            .steps {
+                padding: 18px 13px 12px;
+            }
+            .steps .between {
+                padding: 0 5px 12px;
+            }
+            .steps h3 {
+                font-weight: 580;
+                font-size: 15px;
+            }
+            .steps .rail {
+                height: 4px;
+                margin: 0 6px 12px;
+                border-radius: 6px;
+                background: var(--line);
+                overflow: hidden;
+            }
+            .rail div {
+                height: 100%;
+                background: linear-gradient(90deg, #3e8afb, #6edde0);
+            }
+            .steps button {
+                width: 100%;
+                color: var(--muted);
+                font-size: 13px;
+                font-weight: 480;
+                line-height: 1.35;
+                padding: 10px 7px;
+                gap: 10px;
+            }
+            .steps button i {
+                display: grid;
+                place-items: center;
+                border: 1px solid var(--line);
+                background: var(--bg);
+                width: 24px;
+                height: 24px;
+                border-radius: 50%;
+                font-size: 12px;
+                font-style: normal;
+                flex: none;
+            }
+            .steps button.on {
+                color: var(--accent);
+                font-weight: 600;
+            }
+            .steps button.on i {
+                background: var(--cta);
+                color: white;
+                border-color: var(--cta);
+            }
+            .steps button:hover {
+                color: var(--fg);
+            }
+            .actions {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                justify-content: space-between;
+                border-top: 1px solid var(--line);
+                padding: 13px 4px 2px;
+                margin-top: 10px;
+            }
+            .steps .actions button {
+                width: auto;
+                padding: 9px 11px;
+                justify-content: center;
+                border: 1px solid var(--line);
+            }
+            .steps .actions button.next,
+            .primary {
+                background: var(--cta);
+                border-color: var(--cta);
+                color: #fff;
+                flex: 1;
+                font-weight: 550;
+            }
+            .next:hover,
+            .primary:hover {
+                background: #2361d4;
+            }
+            .hint {
+                margin-top: 15px;
+                padding: 14px 16px;
+                display: flex;
+                align-items: flex-start;
+                gap: 10px;
+                border: 1px solid
+                    color-mix(in srgb, var(--mint) 24%, transparent);
+                border-radius: 12px;
+                background: color-mix(in srgb, var(--mint) 6%, var(--bg));
+                font-size: 13px;
+                color: var(--muted);
+            }
+            .hint svg {
+                margin-top: 2px;
+                color: var(--mint);
+            }
+            .hint b {
+                display: block;
+                color: var(--mint);
+                margin-bottom: 4px;
+                font-weight: 580;
+            }
+            .foot {
+                border-top: 1px solid var(--line);
+                margin-top: 28px;
+                padding-top: 14px;
+                font-size: 12px;
+                color: var(--muted);
+            }
+            .box,
+            details {
+                padding: 18px;
+                margin-top: 12px;
+            }
+            .box p,
+            details p {
+                margin-top: 9px;
+                color: var(--muted);
+            }
+            .box h3 {
+                font-size: 16px;
+                margin-bottom: 8px;
+            }
+            .box .num {
+                margin-right: 10px;
+            }
+            .box label {
+                display: flex;
+                align-items: start;
+                border-bottom: 1px solid var(--line);
+                gap: 12px;
+                padding: 14px 0;
+                cursor: pointer;
+            }
+            .box label:has(:checked) {
+                color: var(--mint);
+            }
+            input[type='checkbox'] {
+                width: 17px;
+                height: 17px;
+                margin: 3px 0;
+                accent-color: #3483ff;
+                flex: none;
+            }
+            details {
+                padding: 10px 14px;
+            }
+            summary {
+                padding: 6px 3px;
+                list-style: none;
+            }
+            summary:after {
+                content: '+';
+                margin-left: auto;
+                color: var(--muted);
+            }
+            details[open] summary:after {
+                content: '−';
+            }
+            details b {
+                color: var(--mint);
+                font-size: 12px;
+            }
+            details p {
+                margin: 4px 0 8px;
+            }
+            details small {
+                display: block;
+            }
+            .cards {
+                display: grid;
+                grid-template-columns: repeat(
+                    auto-fill,
+                    minmax(min(275px, 100%), 1fr)
+                );
+                gap: 14px;
+            }
+            .cards a {
+                border-radius: 14px;
+                display: block;
+                background: var(--card);
+                border: 1px solid var(--line);
+                padding: 18px;
+            }
+            .cards a:hover {
+                border-color: var(--accent);
+            }
+            .cards b {
+                display: block;
+                margin: 8px 0;
+            }
+            .filters {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+                margin: 18px 0;
+            }
+            .filters button {
+                color: var(--muted);
+                border: 1px solid var(--line);
+                font-size: 13px;
+            }
+            .filters .on {
+                color: var(--accent);
+            }
+            dialog {
+                background: var(--nav);
+                border: 1px solid var(--line);
+                color: var(--fg);
+                padding: 12px;
+                border-radius: 16px;
+                max-width: 96vw;
+                max-height: 95dvh;
+                width: 640px;
+            }
+            dialog::backdrop {
+                background: #030911d9;
+                backdrop-filter: blur(7px);
+            }
+            dialog .between {
+                padding: 2px 5px 10px;
+            }
+            #zoom {
+                width: min(95vw, 1450px);
+                overflow: hidden;
+            }
+            #zoom .snap {
+                margin: auto;
+                width: min(100%, calc((95dvh - 94px) * 1.516));
+            }
+            #zoom .viewport {
+                overflow: auto;
+                max-height: calc(95dvh - 89px);
+            }
+            #zoom.big .snap {
+                width: 1500px;
+                cursor: zoom-out;
+            }
+            #finder input {
+                background: var(--card);
+                color: var(--fg);
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 12px;
+                width: 100%;
+            }
+            #results {
+                max-height: 60dvh;
+                overflow: auto;
+                margin-top: 10px;
+            }
+            #results a {
+                justify-content: space-between;
+            }
+            #results small {
+                font-size: 11px;
+            }
+            #results p {
+                padding: 15px;
+            }
+            #mobile,
+            .shade,
+            .mobilepager,
+            #paper {
+                display: none;
+            }
+            .rightcol {
+                position: sticky;
+                top: 14px;
+            }
+            .light .hero {
+                background: linear-gradient(120deg, #123461, #154278);
+            }
+            @media (min-width: 1600px) {
+                body {
+                    --rail: 282px;
+                }
+                .reader {
+                    gap: 32px;
+                }
+            }
+            @media (max-width: 1190px) {
+                body {
+                    --rail: 228px;
+                }
+                .reader {
+                    gap: 17px;
+                }
+                .scroll {
+                    padding: 0 8px 20px;
+                }
+                .scroll button {
+                    font-size: 12px;
+                }
+                .hero {
+                    padding: 20px;
+                }
+                .hero .copy {
+                    max-width: 75%;
+                }
+                .tabs {
+                    gap: 19px;
+                }
+                .tabs button {
+                    font-size: 13px;
+                }
+                .tabs button svg {
+                    display: none;
+                }
+                .steps {
+                    padding: 14px 9px;
+                }
+                .reader h2 {
+                    font-size: 19px;
+                }
+                .hero h1 {
+                    font-size: 25px;
+                }
+            }
+            @media (max-width: 1040px) {
+                body {
+                    --rail: 0px;
+                }
+                aside {
+                    transform: translateX(-102%);
+                    width: 276px;
+                }
+                body.drawer aside {
+                    transform: none;
+                }
+                .drawer .shade {
+                    display: block;
+                    position: fixed;
+                    inset: 0;
+                    background: #050911ba;
+                    z-index: 9;
+                }
+                #mobile {
+                    display: flex;
+                }
+                .crumb em,
+                .crumb em + svg {
+                    display: none;
+                }
+            }
+            @media (max-width: 780px) {
+                .scene-row {
+                    flex-direction: column;
+                    align-items: center;
+                }
+                .scene-node {
+                    flex: none;
+                    width: 220px;
+                }
+                .scene-arrow {
+                    flex: none;
+                    height: auto;
+                    justify-items: center;
+                    gap: 5px;
+                }
+                .scene-arrow i {
+                    width: 2px;
+                    height: 24px;
+                }
+                .scene-arrow i:after {
+                    top: auto;
+                    right: -4px;
+                    bottom: 0;
+                    transform: rotate(135deg);
+                }
+                .reader {
+                    display: flex;
+                    flex-direction: column;
+                }
+                .rightcol {
+                    position: static;
+                    width: 100%;
+                }
+                .reader article {
+                    width: 100%;
+                }
+                .hero .copy {
+                    max-width: 100%;
+                }
+                .art {
+                    opacity: 0.12;
+                    width: 50%;
+                    right: -12%;
+                }
+                .hero h1 {
+                    font-size: 25px;
+                }
+                .hero p {
+                    font-size: 13px;
+                }
+                .hero {
+                    padding: 19px;
+                }
+                .meta {
+                    gap: 12px;
+                }
+                .hero .meta span:last-child {
+                    display: none;
+                }
+                main {
+                    padding: 15px;
+                }
+                .tabs {
+                    gap: 16px;
+                    margin-bottom: 16px;
+                }
+                .tabs button {
+                    padding: 13px 1px;
+                }
+                .tabs .pill {
+                    display: none;
+                }
+                .bar {
+                    gap: 3px;
+                }
+                .bar button {
+                    padding: 7px;
+                }
+                .bar span,
+                .sep,
+                .crumb button:not(#mobile),
+                .crumb button + svg {
+                    display: none;
+                }
+                .crumb {
+                    gap: 5px;
+                }
+                .reader h2 {
+                    font-size: 18px;
+                }
+                .reader .row {
+                    align-items: center;
+                }
+                .picture {
+                    padding: 5px;
+                }
+                .picture .target {
+                    border-width: 2px;
+                }
+                .target:before {
+                    font-size: 11px;
+                    width: 16px;
+                }
+                .picture figcaption {
+                    font-size: 11px;
+                }
+                .mobilepager {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    margin: 10px 0;
+                }
+                .picture figcaption button {
+                    font-size: 0;
+                    gap: 0;
+                }
+                .tabs {
+                    justify-content: space-between;
+                }
+                .tabs button {
+                    font-size: 12px;
+                }
+                header {
+                    height: 52px;
+                    padding: 0 10px;
+                }
+                .box,
+                details {
+                    padding: 13px;
+                }
+                .hero .kicker {
+                    font-size: 10px;
+                }
+                .num {
+                    letter-spacing: 0.5px;
+                    font-size: 10px;
+                }
+                .intro {
+                    font-size: 13px;
+                }
+                summary code {
+                    font-size: 11px;
+                }
+                #zoom {
+                    padding: 6px;
+                }
+                #zoom b {
+                    font-size: 12px;
+                }
+                .hint {
+                    margin-top: 10px;
+                }
+                .steps .actions {
+                    display: none;
+                }
+                .mobilepager .next {
+                    color: white;
+                    background: var(--cta);
+                    font-weight: 550;
+                }
+                #zoom.big .snap {
+                    width: 1260px;
+                }
+                #zoom.big .target:before {
+                    width: 24px;
+                    font-size: 13px;
+                }
+            }
+            @media print {
+                body {
+                    --bg: white;
+                    --fg: #102035;
+                    --line: #d4dfef;
+                    --card: white;
+                    --muted: #243954;
+                    --accent: #1556b0;
+                    --mint: #176e6a;
+                    --rail: 0px;
+                }
+                aside,
+                header,
+                .tabs,
+                button,
+                .rightcol,
+                .art,
+                .filters,
+                .mobilepager,
+                .bar,
+                .foot,
+                .reader.printed {
+                    display: none !important;
+                }
+                .hero,
+                .hero p,
+                .hero .kicker,
+                .hero .meta {
+                    background: white !important;
+                    color: black;
+                }
+                .snap {
+                    display: block !important;
+                }
+                .hero .copy {
+                    max-width: none;
+                }
+                .hero {
+                    padding: 10px;
+                    border: none;
+                }
+                main {
+                    padding: 0;
+                }
+                .printstep {
+                    break-before: page;
+                }
+                .printstep:first-child {
+                    break-before: auto;
+                }
+                .printstep .snap {
+                    max-width: 92%;
+                    margin: auto;
+                }
+                #paper {
+                    display: block;
+                }
+                .box,
+                details {
+                    break-inside: avoid;
+                }
+            }
+
+            .library-summary {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 12px;
+                margin: 4px 0 12px;
+            }
+            .library-summary button {
+                display: flex;
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 3px;
+                background: var(--card);
+                border: 1px solid var(--line);
+                padding: 14px 18px;
+                color: var(--muted);
+                font-size: 12px;
+            }
+            .library-summary button:hover {
+                border-color: var(--accent);
+            }
+            .library-summary strong {
+                font-size: 27px;
+                color: var(--accent);
+                line-height: 1.1;
+            }
+            .library-summary button:first-child strong {
+                color: var(--mint);
+            }
+            .status-source {
+                font-size: 13px;
+            }
+            .content-heading {
+                font-size: 20px;
+                margin: 22px 0 10px;
+            }
+            .flow-step h3 {
+                margin: 0;
+            }
+            .step-apis {
+                margin-top: 12px;
+            }
+            .workflow-notes {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+            }
+            .related {
+                display: inline-flex;
+                border: 1px solid var(--line);
+                color: var(--accent);
+                margin-bottom: 6px;
+            }
+            @media (max-width: 780px) {
+                .library-summary {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+                .workflow-notes {
+                    grid-template-columns: 1fr;
+                    gap: 0;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="shade" id="shade"></div>
+        <aside>
+            <div class="brand row">
+                <svg viewBox="0 0 40 40" fill="none">
+                    <path d="M2 14 20 4l18 10-18 10L2 14" fill="#74e2df" />
+                    <path d="m2 20 18 10 18-10v6L20 36 2 26Z" fill="#5494ff" />
+                    <path d="m2 14 18 10 18-10v5L20 29 2 19Z" fill="#389fde" />
+                </svg>
+                <div>
+                    <strong>Sesame</strong><small>CẨM NANG VẬN HÀNH</small>
+                </div>
+            </div>
+            <button class="search" data-act="search">
+                ~Search~ Tìm nhanh <kbd>Ctrl K</kbd>
+            </button>
+            <div class="scroll" id="nav"></div>
+            <div class="railend row">
+                ~BookMarked~<span
+                    ><b>Sesame Handbook</b><br />45 nghiệp vụ · 6 nhóm</span
+                >
+            </div>
+        </aside>
+        <div class="desktop">
+            <header class="between">
+                <div class="crumb row">
+                    <button
+                        class="icon"
+                        id="mobile"
+                        data-act="menu"
+                        aria-label="Danh mục"
+                    >
+                        ~Menu~</button
+                    ><button data-act="all">~House~</button>~ChevronRight~<em
+                        id="section"
+                    ></em
+                    >~ChevronRight~<b id="crumb"></b>
+                </div>
+                <div class="bar">
+                    <button
+                        title="Tìm kiếm"
+                        aria-label="Tìm kiếm"
+                        data-act="search"
+                        class="icon"
+                    >
+                        ~Search~</button
+                    ><button
+                        title="Đổi giao diện"
+                        aria-label="Đổi giao diện"
+                        data-act="light"
+                        class="icon"
+                        id="theme"
+                    >
+                        ~Sun~</button
+                    ><i class="sep"></i
+                    ><button
+                        data-act="print"
+                        title="In hướng dẫn"
+                        aria-label="In hướng dẫn"
+                    >
+                        ~Printer~<span>In hướng dẫn</span>
+                    </button>
+                </div>
+            </header>
+            <main>
+                <div class="hero">
+                    <div class="copy" id="hero"></div>
+                    <svg class="art" viewBox="0 0 365 208" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="back" x2=".8" y2=".9">
+                                <stop stop-color="#1950ad" />
+                                <stop offset="1" stop-color="#547cff" />
+                            </linearGradient>
+                            <linearGradient id="ticket" x2=".97" y2=".6">
+                                <stop stop-color="#edfcff" />
+                                <stop offset="1" stop-color="#96bfff" />
+                            </linearGradient>
+                            <linearGradient id="green" x2=".4" y2="1">
+                                <stop stop-color="#95fff0" />
+                                <stop offset="1" stop-color="#18bfa6" />
+                            </linearGradient>
+                            <pattern
+                                id="dots"
+                                width="14"
+                                height="14"
+                                patternUnits="userSpaceOnUse"
+                            >
+                                <circle
+                                    cx="3"
+                                    cy="3"
+                                    r=".95"
+                                    fill="#a4d1ff"
+                                    opacity=".35"
+                                />
+                            </pattern>
+                            <filter
+                                id="shade1"
+                                x="-50%"
+                                y="-50%"
+                                width="200%"
+                                height="210%"
+                            >
+                                <feDropShadow
+                                    dx="2"
+                                    dy="11"
+                                    stdDeviation="8"
+                                    flood-color="#04183c"
+                                    flood-opacity=".48"
+                                />
+                            </filter>
+                            <g id="slip">
+                                <path
+                                    d="M14 0H148Q162 0 162 14V39A10 10 0 0 0 162 59V84Q162 98 148 98H14Q0 98 0 84V59A10 10 0 0 0 0 39V14Q0 0 14 0Z"
+                                />
+                            </g>
+                        </defs>
+                        <rect
+                            x="43"
+                            width="322"
+                            height="208"
+                            fill="url(#dots)"
+                        />
+                        <g
+                            transform="rotate(-17 193 112)"
+                            fill="none"
+                            stroke="#578bea"
+                            opacity=".45"
+                        >
+                            <ellipse cx="202" cy="112" rx="172" ry="65" />
+                            <ellipse
+                                cx="202"
+                                cy="112"
+                                rx="147"
+                                ry="48"
+                                stroke-dasharray="4 6"
+                            />
+                        </g>
+                        <g filter="url(#shade1)">
+                            <g transform="translate(138 35) rotate(13 81 49)">
+                                <use href="#slip" fill="#214493" y="6" />
+                                <use
+                                    href="#slip"
+                                    fill="url(#back)"
+                                    stroke="#75b2ff"
+                                />
+                                <path
+                                    d="M120 4V94"
+                                    stroke="#8eb4ff"
+                                    stroke-dasharray="5 4"
+                                />
+                            </g>
+                            <g transform="translate(99 57) rotate(-12 81 49)">
+                                <use href="#slip" y="6" fill="#5795f0" />
+                                <use
+                                    href="#slip"
+                                    stroke="#edfcff"
+                                    stroke-width="1.5"
+                                    fill="url(#ticket)"
+                                />
+                                <path
+                                    d="M117 5V93"
+                                    stroke="#517aca"
+                                    stroke-dasharray="5 4"
+                                    stroke-width="1.5"
+                                />
+                                <path
+                                    d="M26 30h27m-27 13h65m-65 13h51"
+                                    stroke="#4677d6"
+                                    stroke-width="6"
+                                    stroke-linecap="round"
+                                />
+                                <path
+                                    d="M24 75h65"
+                                    stroke="#6794e1"
+                                    stroke-width="4"
+                                    stroke-dasharray="2 4 5 2 1 4"
+                                />
+                                <path
+                                    d="M136 18v60"
+                                    stroke-width="10"
+                                    stroke="#739ce5"
+                                    stroke-dasharray="3 4 2 3 5 1"
+                                />
+                            </g>
+                            <circle cx="257" cy="138" r="33" fill="#178d9f" />
+                            <circle
+                                cx="257"
+                                cy="134"
+                                r="32"
+                                fill="url(#green)"
+                                stroke="#a7fff0"
+                                stroke-width="2"
+                            />
+                            <path
+                                d="m244 134 9 9 17-18"
+                                stroke="#0c6164"
+                                stroke-width="6"
+                                fill="none"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                        </g>
+                        <path
+                            d="M85 36l3 10 10 3-10 3-3 10-3-10-10-3 10-3zM314 113l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"
+                            fill="#91ffe9"
+                        />
+                        <circle cx="76" cy="150" r="4" fill="#6492ff" />
+                        <circle cx="320" cy="58" r="4" fill="#8edfff" />
+                    </svg>
+                </div>
+                <div id="tabs" class="tabs"></div>
+                <div id="content"></div>
+                <div id="paper"></div>
+                <div class="foot">
+                    Ảnh Sesame Admin dùng dữ liệu minh họa.
+                    <span id="review-version"></span>
+                    Các dấu chọn chỉ dùng để tự kiểm tra.
+                </div>
+            </main>
+        </div>
+        <dialog id="finder">
+            <div class="between">
+                <b>Tra cứu 45 nghiệp vụ</b
+                ><button class="icon" aria-label="Đóng" data-act="close">
+                    ~X~
+                </button>
+            </div>
+            <input
+                id="q"
+                aria-label="Từ khóa"
+                type="search"
+                placeholder="Tìm theo tên, API, quyền hoặc người phụ trách…"
+            />
+            <div id="results"></div>
+        </dialog>
+        <dialog id="zoom">
+            <div class="between">
+                <b id="ztitle"></b>
+                <div class="bar">
+                    <button class="icon" data-act="back" aria-label="Ảnh trước">
+                        ~ArrowLeft~</button
+                    ><button class="icon" data-act="next" aria-label="Ảnh tiếp">
+                        ~ArrowRight~</button
+                    ><button
+                        class="icon"
+                        data-act="bigger"
+                        aria-label="Phóng to hoặc thu nhỏ"
+                    >
+                        ~ZoomIn~</button
+                    ><button aria-label="Đóng" class="icon" data-act="close">
+                        ~X~
+                    </button>
+                </div>
+            </div>
+            <div class="viewport" id="view"></div>
+        </dialog>
+        <script type="application/json" id="model">
+            __MODEL__
+        </script>
+        <script>
+            const {
+                flows,
+                api,
+                icons,
+                pics,
+                workflows,
+                stepTitles,
+                review,
+                adminGuides,
+                scenes,
+            } = JSON.parse(document.getElementById('model').textContent);
+            const $ = (id) => document.getElementById(id),
+                ic = (n) => icons[n],
+                esc = (s) =>
+                    String(s ?? '')
+                        .replaceAll('&', '&amp;')
+                        .replaceAll('<', '&lt;')
+                        .replaceAll('>', '&gt;')
+                        .replaceAll('"', '&quot;');
+            const names = [
+                    'Booth & Mini App',
+                    'Cửa hàng & voucher',
+                    'Cộng đồng',
+                    'Điểm & quà tặng',
+                    'Quản trị nội bộ',
+                    'Hậu kiểm & vận hành',
+                ],
+                symbols = [
+                    'ScanFace',
+                    'Store',
+                    'MessagesSquare',
+                    'Gift',
+                    'ShieldCheck',
+                    'ChartNoAxesCombined',
+                ],
+                states = {
+                    6: 'Đã làm',
+                    1: 'Một phần',
+                    0: 'Chưa làm',
+                    closed: 'Đã đóng',
+                };
+            const state = (f) => (f.archived ? 'closed' : String(f.state)),
+                find = (id) => api.find((x) => x.id === id),
+                norm = (s) =>
+                    s
+                        .toLowerCase()
+                        .normalize('NFD')
+                        .replace(/[\u0300-\u036f]/g, '')
+                        .replaceAll('đ', 'd');
+            // Mỗi bước gắn với ảnh chụp nguyên màn hình, vùng cần chú ý theo tọa độ gốc và mã API.
+            const guide = [
+                [
+                    'Mở báo cáo',
+                    'Mở báo cáo đối soát',
+                    'Trong <b>Dữ liệu</b>, chọn <b>Hậu kiểm</b> rồi mở tab <b>Đối soát</b>. Kiểm tra tiêu đề và ba chỉ số tổng hợp phía trên bảng.',
+                    'Báo cáo hiển thị tổng tiền giảm, lượt đổi voucher và số shop có lượt đổi. Cả ba vai trò có quyền post_evaluation.read đều vào được.',
+                    'overview',
+                    [393, 205, 94, 50],
+                    'A151',
+                ],
+                [
+                    'Chọn kỳ báo cáo',
+                    'Chọn ngày khách đổi voucher',
+                    'Mở <b>Mọi thời gian</b>. Chọn kỳ có sẵn hoặc nhập <b>Từ ngày</b> và <b>Đến ngày</b>, sau đó bấm <b>Xem khoảng ngày này</b>. Ví dụ này giữ Mọi thời gian.',
+                    'Kỳ báo cáo tính theo ngày đổi tại shop, gồm cả ngày đầu và cuối theo giờ Việt Nam. Tab Activation dùng ngày nhận voucher.',
+                    'period',
+                    [849, 248, 327, 263],
+                    'A151',
+                ],
+                [
+                    'Lọc cửa hàng',
+                    'Tìm đúng shop phục vụ',
+                    'Mở <b>Tất cả shop</b>. Đối chiếu cả tên và mã, sau đó chọn <b>Sữa Mộc An · SH-001</b>. Giữ Mọi kết quả so mặt để xem đủ giao dịch.',
+                    'Chọn nơi khách đổi voucher, kể cả khi khách do shop khác mời. Không thấy shop thì kiểm tra lại kỳ báo cáo.',
+                    'shop',
+                    [1012, 296, 244, 49],
+                    'A151',
+                ],
+                [
+                    'Đối chiếu số tiền',
+                    'Kiểm tra số lượt và tiền giảm',
+                    'Đọc <b>Tổng tiền giảm</b> và <b>Lượt đổi voucher</b>. So với dòng SH-001 trong bảng <b>Theo shop</b>. Mẫu này có 5 lượt, mỗi lượt 50.000 đồng.',
+                    'SH-001 có 250.000 đồng tiền giảm. Chỉ số Shop có lượt đổi vẫn tính trên toàn kỳ. Không cộng cả những lần camera gửi lại yêu cầu.',
+                    'filtered',
+                    [295, 287, 694, 92],
+                    'A151',
+                ],
+                [
+                    'Tìm biên nhận',
+                    'Đối chiếu từng lượt đổi',
+                    'Kéo xuống <b>Từng lượt đổi</b>. Tìm dòng 15:50 ngày 30/12/26 tại SH-001. Đối chiếu tiền giảm, thiết bị, loại voucher và trạng thái so mặt.',
+                    'Giao dịch mẫu là 50.000 đồng tại Camera 01. Kết quả so mặt đang chờ không tạo thêm một biên nhận.',
+                    'rows',
+                    [295, 362, 1044, 81],
+                    'A151',
+                ],
+                [
+                    'Xem ảnh tại shop',
+                    'Mở ảnh của đúng giao dịch',
+                    'Bấm dấu ba chấm trong cột <b>Thao tác</b> của lượt 15:50. Chọn <b>Xem ảnh</b>. Quyền đọc báo cáo và quyền xem ảnh được kiểm tra riêng.',
+                    'Trong các vai trò hiện có, ADMIN được cấp sensitive_data.read để mở ảnh. Không có thao tác này thì kiểm tra quyền và tình trạng lưu ảnh của lượt quét.',
+                    'actions',
+                    [1117, 416, 220, 59],
+                    'A216 A028',
+                ],
+                [
+                    'So sánh hai ảnh',
+                    'Đọc kết quả hậu kiểm',
+                    'Kiểm tra tên shop và thời gian ở đầu bảng <b>So ảnh lượt đổi</b>. Bên trái là ảnh khi quét tại shop, bên phải là ảnh đăng ký ở booth. Ảnh người trong mẫu đã được thay bằng hình đại diện.',
+                    'Có thể chỉ có một ảnh. Thiếu boothPhotoSessionId nghĩa là không có phiên booth liên kết. Khi gặp 503 do nhật ký, dừng và báo vận hành.',
+                    'compare',
+                    [501, 105, 841, 458],
+                    'A216 A028',
+                ],
+                [
+                    'Kiểm tra nhật ký',
+                    'Tra lại ai đã xem ảnh',
+                    'Vào <b>Vận hành → Nhật ký</b>. Tìm <b>Xem ảnh quét tại shop</b> hoặc mã request. So khớp người thực hiện, thời điểm và mã lượt rồi chọn <b>Chi tiết</b>.',
+                    'Sự kiện shop_check.photo_viewed ghi nhận lần truy cập. Dùng mã lượt để đối chiếu khi nhiều sự kiện xảy ra cùng thời điểm.',
+                    'audit',
+                    [300, 407, 1037, 59],
+                    'A026',
+                ],
+                [
+                    'Đọc chi tiết',
+                    'Xác nhận dấu vết truy cập',
+                    'Đối chiếu tác nhân, mã đối tượng và kết quả trong bảng chi tiết. Ghi lại mã yêu cầu để tra log khi cần điều tra.',
+                    'Không chia sẻ ảnh gốc hoặc thông tin cá nhân trong nhóm chat. Ghi nhận sai lệch bằng mã giao dịch và thời điểm.',
+                    'detail',
+                    null,
+                    'A026',
+                ],
+            ];
+            const special = {
+                ...adminGuides,
+                audit: guide.slice(7),
+                reconcile: guide,
+                activation: [
+                    [
+                        'Tỷ lệ kích hoạt',
+                        'Đọc báo cáo Activation',
+                        'Chọn <b>Hậu kiểm → Activation</b>. Lọc theo ngày nhận voucher và đúng booth. So sánh số khách nhận với số khách đã đổi.',
+                        'Không có khách nhận thì tỷ lệ không xác định. Đừng hiểu N/A là 0%.',
+                        'activation',
+                        [296, 205, 104, 51],
+                        'A150',
+                    ],
+                ],
+                reportnu: [
+                    [
+                        'Shop mời',
+                        'Đối chiếu khách mới',
+                        'Chọn <b>Hậu kiểm → Khách mới</b>. Phân biệt nơi mời khách lần đầu và nơi khách quay lại.',
+                        'NU thuộc về shop mời. Một biên nhận đổi voucher không tự chứng minh khách đủ điều kiện NU.',
+                        'nu',
+                        [478, 204, 107, 52],
+                        'A152',
+                    ],
+                ],
+            };
+            const sample = {
+                id: 'guide',
+                g: 1,
+                name: 'Đối soát voucher tại shop',
+                goal: 'Từ biên nhận đến ảnh camera, kiểm tra từng lượt đổi và truy lại lịch sử xem ảnh trên Sesame Admin.',
+                people: 'Nhân viên vận hành',
+                state: 1,
+                api: ['A157', 'A158', 'A151', 'A216', 'A028', 'A026'],
+                checks: [
+                    'QR không hợp lệ hoặc thiếu voucher đủ điều kiện → dừng, không tạo biên nhận.',
+                    'Lần đổi hợp lệ tạo đúng một biên nhận với HTTP 201.',
+                    'Gửi lại cùng checkId nhận 200 với cùng redemptionId, không giảm tiền lần nữa.',
+                    'Hai camera đổi đồng thời một voucher chỉ tạo một biên nhận.',
+                    'Lượt kiểm hết hạn khi chưa đổi → CHECK_EXPIRED, cần quét lại.',
+                    'Chọn đúng kỳ và shop. Tổng tiền khớp từng biên nhận.',
+                    'VIEWER đọc được báo cáo nhưng không mở được ảnh.',
+                    'Kho nhật ký lỗi → Core trả 503 khi mở ảnh và không trả ảnh.',
+                ],
+            };
+            const all = [sample, ...flows],
+                checked = new Set();
+            let f = sample,
+                step = 0,
+                tab = 0,
+                group = -1,
+                filter = '',
+                library = false;
+            const tour = () => (f === sample ? guide : special[f.id]);
+            const button = (txt, act, cls = '') =>
+                '<button data-act="' +
+                act +
+                '" class="' +
+                cls +
+                '">' +
+                txt +
+                '</button>';
+            function entry(x) {
+                return (
+                    '<a href="#' +
+                    x.id +
+                    '" class="' +
+                    (!library && x === f ? 'active' : '') +
+                    '">' +
+                    esc(x.name) +
+                    '</a>'
+                );
+            }
+            // Phần tra cứu dùng chung dữ liệu tracker, không gọi API thật hoặc lưu dữ liệu cá nhân.
+            function menu() {
+                $('nav').innerHTML =
+                    '<div class="label">Thư viện</div>' +
+                    button(
+                        ic('LayoutGrid') + 'Tất cả nghiệp vụ',
+                        'all',
+                        library ? 'active' : '',
+                    ) +
+                    '<div class="label">Nhóm nghiệp vụ</div>' +
+                    names
+                        .map(
+                            (n, i) =>
+                                button(
+                                    ic(symbols[i]) +
+                                        '<span>' +
+                                        n +
+                                        '</span>' +
+                                        ic(
+                                            group === i
+                                                ? 'ChevronDown'
+                                                : 'ChevronRight',
+                                        ),
+                                    'group' + i,
+                                    'group',
+                                ) +
+                                (group === i
+                                    ? '<div class="sub">' +
+                                      flows
+                                          .filter((x) => x.g === i)
+                                          .map(entry)
+                                          .join('') +
+                                      '</div>'
+                                    : ''),
+                        )
+                        .join('');
+            }
+            const apiStatusLabels = [
+                'Chưa triển khai',
+                'Tích hợp một phần',
+                'Đã có mã',
+                'Đang vướng',
+                'Đã kiểm thử',
+                'Cần chốt',
+                'Đã có API',
+                'Chưa xác nhận phía gọi',
+                'Đã nối trong mã',
+            ];
+            function block(id) {
+                let a = find(id);
+                return (
+                    '<details><summary><b>' +
+                    esc(a.method) +
+                    '</b><code>' +
+                    esc(a.path) +
+                    '</code></summary><p>' +
+                    esc(a.title) +
+                    '</p><small>' +
+                    esc(
+                        [a.system, a.caller, a.perm, apiStatusLabels[a.state]]
+                            .filter(Boolean)
+                            .join(' · '),
+                    ) +
+                    '</small><p>' +
+                    esc(a.why) +
+                    '</p></details>'
+                );
+            }
+            function hint(msg, title = 'Điểm cần kiểm tra') {
+                return (
+                    '<div class="hint">' +
+                    ic('CircleCheck') +
+                    '<div><b>' +
+                    title +
+                    '</b>' +
+                    esc(msg) +
+                    '</div></div>'
+                );
+            }
+            function snap(s, i, action) {
+                const [, , , note, img, pos] = s;
+                let mark = '';
+                if (pos) {
+                    let [x, y, w, h] = pos;
+                    mark =
+                        '<span class="target ' +
+                        (x + w > 1260 ? 'left' : '') +
+                        '" data-n="' +
+                        (i + 1) +
+                        '" style="left:' +
+                        x / 13.8 +
+                        '%;top:' +
+                        y / 9.1 +
+                        '%;width:' +
+                        w / 13.8 +
+                        '%;height:' +
+                        h / 9.1 +
+                        '%"></span>';
+                }
+                return (
+                    '<button class="snap" data-act="' +
+                    action +
+                    '" aria-label="Phóng to ảnh ' +
+                    s[1] +
+                    '"><img alt="' +
+                    s[1] +
+                    ' trên Sesame Admin" src="' +
+                    pics[img] +
+                    '">' +
+                    mark +
+                    '</button>'
+                );
+            }
+            function stepText(s, i) {
+                return (
+                    '<div class="row"><span class="num">BƯỚC ' +
+                    String(i + 1).padStart(2, '0') +
+                    '</span><h2>' +
+                    s[1] +
+                    '</h2></div><p class="intro">' +
+                    s[2] +
+                    '</p>'
+                );
+            }
+            function pager(s) {
+                return (
+                    '<button data-act="back" aria-label="Bước trước" ' +
+                    (!step ? 'disabled' : '') +
+                    '>' +
+                    ic('ArrowLeft') +
+                    '</button>' +
+                    button(
+                        (step + 1 === s.length ? 'Tự kiểm tra' : 'Bước tiếp') +
+                            ic('ArrowRight'),
+                        'next',
+                        'next',
+                    )
+                );
+            }
+            function walk(s) {
+                let a = s[step];
+                return (
+                    '<div class="reader"><article>' +
+                    stepText(a, step) +
+                    '<figure class="picture">' +
+                    snap(a, step, 'zoom') +
+                    '<figcaption class="between">Sesame Admin · Dữ liệu minh họa' +
+                    button(ic('Maximize2') + 'Phóng to', 'zoom') +
+                    '</figcaption></figure><div class="mobilepager">' +
+                    pager(s) +
+                    '</div>' +
+                    hint(a[3]) +
+                    '<div class="label">API của bước này</div>' +
+                    a[6].split(' ').map(block).join('') +
+                    '</article><div class="rightcol"><div class="steps"><div class="between"><h3>Trong hướng dẫn</h3><small>' +
+                    (step + 1) +
+                    ' / ' +
+                    s.length +
+                    '</small></div><div class="rail"><div style="width:' +
+                    (100 * (step + 1)) / s.length +
+                    '%"></div></div>' +
+                    s
+                        .map((v, i) =>
+                            button(
+                                '<i>' + (i + 1) + '</i>' + v[0],
+                                'step' + i,
+                                i === step ? 'on' : '',
+                            ),
+                        )
+                        .join('') +
+                    '<div class="actions">' +
+                    pager(s) +
+                    '</div></div></div></div>'
+                );
+            }
+            function processView() {
+                const steps = [
+                    [
+                        'Quét QR tại shop',
+                        'Camera gửi requestId dạng UUID v4, qrValue và ảnh JPEG bằng multipart, kèm X-Device-Token. Mất phản hồi thì gửi lại cùng ba giá trị. X-Request-Id chỉ phục vụ tra log.',
+                        'A157',
+                    ],
+                    [
+                        'Đọc quyết định',
+                        'Đọc data.decision, reasonCode và voucher. Dừng khi not_validated hoặc thiếu voucher đủ điều kiện. validated vẫn có redemptionStatus là not_redeemed. Face chạy nền ở chế độ post, kiểm trước ở required và bị bỏ qua ở off.',
+                        'A157',
+                    ],
+                    [
+                        'Xác nhận đổi',
+                        'Sau khi nhân viên xác nhận, đúng thiết bị gửi checkId. 201 là biên nhận mới. Nếu mất phản hồi hoặc 503, gửi lại cùng checkId. 200 trả cùng biên nhận cũ, kể cả sau 120 giây nếu thiết bị còn hợp lệ. 404 cần kiểm tra thiết bị và mã lượt. CHECK_EXPIRED chỉ yêu cầu quét lại khi lần đổi đầu chưa thành công.',
+                        'A158',
+                    ],
+                    [
+                        'Đối soát trên Admin',
+                        'Tìm biên nhận theo shop phục vụ và ngày đổi. Chỉ xem ảnh khi cần và có quyền.',
+                        'A151',
+                    ],
+                ];
+                return steps
+                    .map(
+                        ([t, d, id], i) =>
+                            '<div class="box"><h3><span class="num">0' +
+                            (i + 1) +
+                            '</span>' +
+                            t +
+                            '</h3><p>' +
+                            d +
+                            '</p>' +
+                            block(id) +
+                            '</div>',
+                    )
+                    .join('');
+            }
+            __SCRIPT__;
+            function libraryPage() {
+                const list =
+                    filter === 'images'
+                        ? [
+                              sample,
+                              ...flows.filter(
+                                  (x) => special[x.id] && x.id !== 'reconcile',
+                              ),
+                          ]
+                        : flows.filter((x) => !filter || state(x) === filter);
+                $('content').innerHTML =
+                    librarySummary() +
+                    '<div class="filters">' +
+                    ['', '6', '1', '0', 'closed', 'images']
+                        .map((k) =>
+                            button(
+                                (states[k] || (k ? 'Có ảnh' : 'Tất cả')) +
+                                    ' · ' +
+                                    (k === 'images'
+                                        ? Object.keys(special).length
+                                        : flows.filter(
+                                              (x) => !k || state(x) === k,
+                                          ).length),
+                                'filter' + k,
+                                k === filter ? 'on' : '',
+                            ),
+                        )
+                        .join('') +
+                    '</div><div class="cards">' +
+                    list
+                        .map(
+                            (x) =>
+                                '<a href="#' +
+                                x.id +
+                                '"><small>' +
+                                names[x.g] +
+                                '</small><b>' +
+                                esc(x.name) +
+                                '</b><small>' +
+                                states[state(x)] +
+                                ' · ' +
+                                x.api.length +
+                                ' API</small></a>',
+                        )
+                        .join('') +
+                    '</div>';
+            }
+            function render() {
+                menu();
+                const s = tour(),
+                    name = library ? 'Thư viện nghiệp vụ' : f.name;
+                $('section').textContent = library ? 'Sesame' : names[f.g];
+                $('crumb').textContent = library
+                    ? 'Thư viện'
+                    : f === sample
+                      ? 'Đối soát voucher'
+                      : name;
+                document.title = name + ' · Sesame';
+                $('hero').innerHTML =
+                    '<div class="kicker">' +
+                    ic(library ? 'Library' : s ? 'BookOpen' : 'Layers') +
+                    (library
+                        ? 'Sesame Handbook'
+                        : s
+                          ? 'Hướng dẫn thao tác'
+                          : 'Cẩm nang nghiệp vụ') +
+                    '</div><h1>' +
+                    esc(name) +
+                    '</h1><p>' +
+                    esc(
+                        library
+                            ? 'Tra cứu theo nhóm, tình trạng triển khai hoặc chọn bài có ảnh chụp trực tiếp từ giao diện Admin.'
+                            : f.goal,
+                    ) +
+                    '</p><div class="meta"><span>' +
+                    ic('Users') +
+                    esc(library ? '6 nhóm' : s ? 'Sesame Admin' : f.people) +
+                    '</span><span>' +
+                    ic('ListOrdered') +
+                    (library ? '45 nghiệp vụ' : (s?.length || 3) + ' bước') +
+                    '</span><span>' +
+                    ic(s ? 'Images' : 'Braces') +
+                    (library
+                        ? Object.keys(special).length + ' bài có ảnh'
+                        : s
+                          ? 'Có ảnh thao tác'
+                          : f.api.length + ' API') +
+                    '</span></div>';
+                $('tabs').innerHTML = '';
+                if (library) {
+                    libraryPage();
+                    return;
+                }
+                let opts = [
+                    [0, 'BookOpen', s ? 'Hướng dẫn có ảnh' : 'Hướng dẫn'],
+                    ...(f === sample
+                        ? [[1, 'Workflow', 'Luồng xử lý']]
+                        : s
+                          ? [[1, 'Workflow', 'Quy trình']]
+                          : []),
+                    [2, 'Braces', 'API'],
+                    [3, 'ListChecks', 'Checklist'],
+                ];
+                $('tabs').innerHTML = opts
+                    .map(
+                        ([i, k, t]) =>
+                            '<button data-act="tab' +
+                            i +
+                            '" aria-pressed="' +
+                            (i === tab) +
+                            '">' +
+                            ic(k) +
+                            t +
+                            (i >= 2
+                                ? '<span class="pill">' +
+                                  (i === 2 ? f.api.length : f.checks.length) +
+                                  '</span>'
+                                : '') +
+                            '</button>',
+                    )
+                    .join('');
+                $('content').innerHTML =
+                    tab === 0
+                        ? s
+                            ? walk(s)
+                            : workflowSummary()
+                        : tab === 1
+                          ? f === sample
+                              ? processView()
+                              : workflowSummary()
+                          : tab === 2
+                            ? '<p class="muted">Mở từng dòng để xem mục đích, bên gọi và quyền truy cập. Kiểm tra trạng thái trước khi tích hợp.</p>' +
+                              f.api.map(block).join('')
+                            : '<div class="box"><h3>Kiểm tra kết quả</h3><small>Các đánh dấu chỉ giữ trong phiên đọc, không thay đổi trạng thái nghiệm thu.</small>' +
+                              f.checks
+                                  .map(
+                                      (s, i) =>
+                                          '<label><input type="checkbox" value="' +
+                                          f.id +
+                                          i +
+                                          '" ' +
+                                          (checked.has(f.id + i)
+                                              ? 'checked'
+                                              : '') +
+                                          '>' +
+                                          esc(s) +
+                                          '</label>',
+                                  )
+                                  .join('') +
+                              '</div>';
+            }
+            function show() {
+                const id = location.hash.slice(1);
+                library = id === 'library';
+                f = all.find((x) => x.id === id) || sample;
+                step = tab = 0;
+                group = f === sample ? -1 : f.g;
+                render();
+                scrollTo(0, 0);
+            }
+            function search() {
+                let query = norm($('q').value.trim());
+                $('results').innerHTML =
+                    all
+                        .filter((x) =>
+                            norm(
+                                [
+                                    x.name,
+                                    x.id,
+                                    x.people,
+                                    ...x.api.map((id) =>
+                                        [
+                                            id,
+                                            find(id).title,
+                                            find(id).path,
+                                            find(id).perm,
+                                        ].join(' '),
+                                    ),
+                                ].join(' '),
+                            ).includes(query),
+                        )
+                        .map(
+                            (x) =>
+                                '<a href="#' +
+                                x.id +
+                                '">' +
+                                esc(x.name) +
+                                '<small>' +
+                                names[x.g] +
+                                '</small></a>',
+                        )
+                        .join('') || '<p>Không có kết quả phù hợp.</p>';
+            }
+            function closeModal() {
+                document.querySelector('dialog[open]')?.close();
+                document.body.classList.remove('drawer');
+            }
+            // Căn giữa vùng cần bấm khi mở trên điện thoại để không phải kéo tìm vị trí.
+            function focusImage() {
+                const v = $('view'),
+                    p = tour()[step][5] || [620, 380, 180, 90];
+                v.scrollLeft =
+                    ((p[0] + p[2] / 2) * v.scrollWidth) / 1380 -
+                    v.clientWidth / 2 +
+                    ((p[2] * v.scrollWidth) / 1380 < v.clientWidth - 44
+                        ? p[0] + p[2] > 1260
+                            ? -20
+                            : 20
+                        : 0);
+                v.scrollTop =
+                    ((p[1] + p[3] / 2) * v.scrollHeight) / 910 -
+                    v.clientHeight / 2;
+            }
+            function zoom() {
+                let s = tour();
+                $('zoom').classList.remove('big');
+                $('ztitle').textContent =
+                    step + 1 + ' / ' + s.length + ' · ' + s[step][1];
+                $('view').innerHTML = snap(s[step], step, 'bigger');
+                if (!$('zoom').open) $('zoom').showModal();
+                if (innerWidth < 780) {
+                    $('zoom').classList.add('big');
+                    focusImage();
+                }
+                $('zoom').querySelector('[data-act="back"]').disabled = !step;
+                $('zoom').querySelector('[data-act="next"]').disabled =
+                    step === s.length - 1;
+            }
+            function go(n) {
+                const s = tour();
+                if (!s || library || tab !== 0) return;
+                if (n < 0) return;
+                if (n >= s.length) {
+                    if (!$('zoom').open) {
+                        tab = 3;
+                        render();
+                        scrollTo(0, 0);
+                    }
+                    return;
+                }
+                step = n;
+                render();
+                if ($('zoom').open) zoom();
+                else if ($('tabs').getBoundingClientRect().top < 0)
+                    $('tabs').scrollIntoView();
+            }
+            function act(a) {
+                if (a === 'menu') document.body.classList.add('drawer');
+                if (a === 'light')
+                    $('theme').innerHTML = ic(
+                        document.body.classList.toggle('light')
+                            ? 'Moon'
+                            : 'Sun',
+                    );
+                if (a === 'search') {
+                    closeModal();
+                    $('q').value = '';
+                    search();
+                    $('finder').showModal();
+                    $('q').focus();
+                }
+                if (a === 'close') closeModal();
+                if (a === 'zoom') zoom();
+                if (a === 'bigger') {
+                    $('zoom').classList.toggle('big');
+                    focusImage();
+                }
+                if (a === 'next' || a === 'back')
+                    go(step + (a === 'next' ? 1 : -1));
+                if (a.startsWith('step')) go(+a.slice(4));
+                if (a.startsWith('group')) {
+                    const n = +a.slice(5);
+                    group = n === group ? -1 : n;
+                    menu();
+                    document
+                        .querySelector('[data-act="' + a + '"]')
+                        .scrollIntoView({ block: 'nearest' });
+                }
+                if (a === 'all' || a.startsWith('filter')) {
+                    filter = a === 'all' ? '' : a.slice(6);
+                    closeModal();
+                    if (location.hash === '#library') show();
+                    else location.hash = 'library';
+                }
+                if (a.startsWith('tab')) {
+                    tab = +a.slice(3);
+                    render();
+                }
+                if (a === 'print') window.print();
+            }
+            document.addEventListener('click', (e) => {
+                let a = e.target.closest('a');
+                if (a) {
+                    closeModal();
+                    if (a.hash === location.hash) show();
+                    return;
+                }
+                if (e.target === $('shade') || e.target.tagName === 'DIALOG')
+                    closeModal();
+                let b = e.target.closest('[data-act]');
+                if (b) act(b.dataset.act);
+            });
+            $('q').oninput = search;
+            document.addEventListener('change', (e) => {
+                if (e.target.type === 'checkbox') {
+                    if (e.target.checked) checked.add(e.target.value);
+                    else checked.delete(e.target.value);
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    act('search');
+                }
+                if (e.key === 'Escape')
+                    document.body.classList.remove('drawer');
+                if ($('finder').open) return;
+                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    go(step + (e.key === 'ArrowRight' ? 1 : -1));
+                }
+            });
+            // Khi in, dựng đủ các bước để không bỏ sót nội dung ẩn sau nút tiếp theo.
+            window.onbeforeprint = () => {
+                if (!library && !tab && tour()) {
+                    $('content')
+                        .querySelector('.reader')
+                        .classList.add('printed');
+                    $('paper').innerHTML = tour()
+                        .map(
+                            (s, i) =>
+                                '<article class="printstep">' +
+                                stepText(s, i) +
+                                snap(s, i, 'zoom') +
+                                hint(s[3]) +
+                                '</article>',
+                        )
+                        .join('');
+                }
+            };
+            window.onafterprint = () => {
+                $('paper').replaceChildren();
+                document.querySelector('.printed')?.classList.remove('printed');
+            };
+            if ($('review-version'))
+                $('review-version').textContent =
+                    'Đối chiếu ' +
+                    review.date +
+                    ' · Core ' +
+                    review.core +
+                    ' · Admin ' +
+                    review.admin +
+                    '.';
+            window.onhashchange = show;
+            show();
+        </script>
+    </body>
+</html>

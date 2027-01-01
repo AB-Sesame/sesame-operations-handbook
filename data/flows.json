@@ -1,0 +1,1868 @@
+[
+    {
+        "g": 0,
+        "id": "zalo",
+        "name": "Mở Mini App và đăng nhập Zalo",
+        "people": "Lemo, Tín",
+        "api": ["A037", "A143", "A133", "A180"],
+        "ref": "mini",
+        "goal": "Khách mở Mini App, được đưa tới đúng màn hình và đăng nhập bằng Zalo khi cần.",
+        "steps": [
+            "Mini App nhìn đường dẫn để chọn màn hình: QR nhận ảnh, máy booth, QR booth đời cũ hoặc hồ sơ khách.",
+            "Ở màn hồ sơ, khách đồng ý đăng nhập Zalo. Mini App đổi token lấy phiên Sesame rồi đọc hồ sơ từ Core.",
+            "Khi cần xác nhận số, Mini App xin token số điện thoại và gọi phone-checks. Kết quả nextAction cho biết bước tiếp theo."
+        ],
+        "checks": [
+            "QR booth đời cũ chỉ hiện lời mời, không tạo lượt đăng ký.",
+            "Đăng nhập lại đúng Zalo sau khi phiên hết hạn."
+        ],
+        "block": "",
+        "state": 6,
+        "why": "Mini App đã đăng nhập Zalo, mở phiên Core và đọc hồ sơ. QR booth đời cũ chỉ còn hiện lời mời ghé booth chụp ảnh, không mở form đăng ký nữa.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core",
+                "why": "Đã mở phiên Zalo, trả hồ sơ, trạng thái booth và nhận thông tin số điện thoại."
+            },
+            "team": {
+                "state": 6,
+                "area": "Mini App",
+                "why": "Đã gọi SDK Zalo, mở phiên, đọc hồ sơ và chọn màn hình theo đường dẫn. Hàm tra OA có sẵn nhưng không dùng."
+            }
+        }
+    },
+    {
+        "g": 0,
+        "id": "photo",
+        "name": "Chụp ảnh mẹ và bé tại booth",
+        "people": "Lemo, Hùng, Tín",
+        "api": ["A129", "A033", "A171", "A034", "A035", "A174", "A175", "A176"],
+        "ref": "photo",
+        "goal": "PG dùng máy booth chụp ảnh mẹ và bé, rồi đưa QR cho khách nhận ảnh trong Zalo Mini App hoặc trên web.",
+        "steps": [
+            "Mini App trên máy booth gửi mã thiết bị do admin cấp, mở phiên và tải JPEG tối đa 5 MiB, 16 megapixel qua link 5 phút.",
+            "Gửi complete để nhận communityUrl rồi hiện thành QR trong 15 phút. QR mở Mini App khi Core có MINI_APP_CLAIM_URL, nếu không thì mở web. Core so mặt trong nền, không hỏi nhân viên câu nào.",
+            "Đọc trạng thái mỗi 2 giây. retake thì chụp lại, completed thì báo PG khách mới hay khách cũ, expired thì tạo phiên mới."
+        ],
+        "checks": [
+            "Ảnh chưa tải xong phải báo PHOTO_NOT_UPLOADED.",
+            "Máy không có mã thiết bị loại booth thì không mở được phiên."
+        ],
+        "block": "",
+        "state": 1,
+        "why": "Mini App có mã chọn ảnh và xem trước bằng URL bộ nhớ. Cần kiểm chứng trên Zalo thật. Face cần bật API cặp ảnh và có worker Core để xử lý.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Infra",
+                "why": "Phiên ảnh, tải tệp, worker và so cặp mặt đã chạy với API cặp mặt thật của Face, riêng phần nhận diện dùng ảnh giả lập. Tunnel đã bỏ các đường dẫn cũ."
+            },
+            "team": {
+                "state": 1,
+                "area": "Mini App · Face",
+                "why": "Đã có thao tác camera và chọn ảnh trong mã. Cần kiểm thử ảnh xem trước trên Zalo và bật cấu hình Face cho môi trường thực tế.",
+                "missing": [
+                    {
+                        "who": "Tín",
+                        "what": "Kiểm tra quyền camera, ảnh xem trước và mở QR trên Zalo thật.",
+                        "wait": "Chờ thiết bị thử"
+                    },
+                    {
+                        "who": "Hùng",
+                        "what": "Bật SESR_BOOTH_PAIRS_ENABLED đúng môi trường và test Face.",
+                        "wait": "Chờ cấu hình Face"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "g": 0,
+        "id": "photo-otp",
+        "name": "Nhận ảnh và voucher bằng OTP",
+        "people": "Lemo, Tín, Hùng",
+        "api": [
+            "A182",
+            "A183",
+            "A184",
+            "A186",
+            "A187",
+            "A188",
+            "A118",
+            "A189",
+            "A174",
+            "A175",
+            "A176",
+            "A192",
+            "A193"
+        ],
+        "ref": "photo",
+        "goal": "Khách quét QR ở máy booth, nhận ảnh và voucher bằng số điện thoại trong Mini App hoặc trên web, rồi vào web không phải đăng nhập lại.",
+        "steps": [
+            "Khách quét QR, nhập số điện thoại và mã OTP 6 số. Số mới thì điền thêm tên và đồng ý điều khoản, không cần mật khẩu.",
+            "Core xét hồ sơ đã có và kết quả cặp mặt. Người không đủ điều kiện voucher vẫn có thể nhận đúng ảnh và tài khoản.",
+            "Sau khi xác minh OTP thành công, mở ảnh và quyền lợi trong ví. Dùng mã chuyển phiên để sang web. Trong môi trường thử chỉ dùng xem trước OTP theo quyền."
+        ],
+        "checks": [
+            "Một ảnh hoặc một số điện thoại không nhận voucher hai lần, kể cả khi gửi cùng lúc.",
+            "Chỉ một mặt trùng, không phân định được, Face lỗi hoặc trùng điện thoại Zalo thì vẫn có voucher kèm cảnh báo cho Admin."
+        ],
+        "block": "Cần nhà cung cấp SMS hoặc ZNS để gửi OTP. Production không cho Admin xem mã nên chưa có dịch vụ gửi tin thì chưa mở cho khách được.",
+        "state": 1,
+        "why": "Đã có luồng nhận ảnh, cấp voucher theo điều kiện và chuyển phiên sang web. Production còn cần dịch vụ gửi OTP.",
+        "parts": {
+            "lemo": {
+                "state": 1,
+                "area": "Core · Infra · Admin",
+                "why": "Đã có OTP, xét voucher, ví, ảnh cá nhân, chuyển phiên từ Mini App sang web, cảnh báo trùng điện thoại và tab Mã OTP cho Admin. Còn thiếu dịch vụ gửi OTP qua SMS hoặc ZNS.",
+                "missing": [
+                    {
+                        "who": "Lemo",
+                        "what": "Nối dịch vụ gửi OTP qua SMS hoặc ZNS vào Core. Thiếu phần này thì production báo OTP_DELIVERY_UNAVAILABLE và khách không nhận được ảnh.",
+                        "wait": "Lead chọn nhà cung cấp và cấp tài khoản"
+                    }
+                ]
+            },
+            "team": {
+                "state": 6,
+                "area": "Mini App · Web",
+                "why": "Mini App đã có luồng nhận ảnh bằng OTP và mở web bằng mã chuyển phiên. Web đã có cùng luồng và trang /sso. Chưa thử trên điện thoại thật trong Zalo.",
+                "missing": [
+                    {
+                        "who": "Tín",
+                        "what": "Thử cả luồng trên điện thoại thật: quét QR trong Zalo, nhập OTP, rồi bấm sang web."
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "g": 0,
+        "id": "register",
+        "name": "Đăng ký booth tự chụp (luồng cũ, đã đóng)",
+        "people": "Lemo, Tín",
+        "api": [
+            "A037",
+            "A143",
+            "A133",
+            "A134",
+            "A135",
+            "A136",
+            "A137",
+            "A139",
+            "A140",
+            "A141",
+            "A142",
+            "A138",
+            "A171",
+            "A014",
+            "A015"
+        ],
+        "ref": "mini",
+        "goal": "Lưu lại luồng khách tự quay 5 tư thế ở booth. Luồng này đã được thay bằng chụp ảnh mẹ và bé.",
+        "steps": [
+            "Xác định khách mở QR booth cũ hay QR nhận ảnh mới.",
+            "Với QR booth cũ, hướng dẫn khách đến máy booth để chụp và lấy mã nhận ảnh.",
+            "Khi cần đối soát lượt cũ, tra lịch sử trong Admin bằng quyền phù hợp."
+        ],
+        "checks": [
+            "QR booth cũ hiện lời mời, không tạo lượt đăng ký.",
+            "QR mới đi vào luồng nhận ảnh đã chụp tại booth."
+        ],
+        "block": "",
+        "state": 6,
+        "why": "Mini App hiện mở luồng chụp và nhận ảnh ở booth. Với QR booth cũ chỉ hiển thị lời mời. Giữ tài liệu API cũ để tra cứu tích hợp trước đây.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Infra",
+                "why": "Mini App hiện mở luồng chụp và nhận ảnh ở booth. Với QR booth cũ chỉ hiển thị lời mời. Giữ tài liệu API cũ để tra cứu tích hợp trước đây."
+            }
+        },
+        "archived": true
+    },
+    {
+        "g": 0,
+        "id": "face",
+        "name": "Quét khuôn mặt 5 tư thế",
+        "people": "Lemo, Hùng, Trường, Tín",
+        "api": [
+            "A140",
+            "A160",
+            "A141",
+            "A161",
+            "A171",
+            "A142",
+            "A162",
+            "A163",
+            "A137",
+            "A164",
+            "A166",
+            "A167",
+            "A138"
+        ],
+        "ref": "mini",
+        "goal": "Theo dõi từ khi khách đồng ý chụp đến kết quả Face trả cho Core.",
+        "steps": [
+            "Core mở phiên Face theo hồ sơ đã xác thực. Mini App hiển thị hướng dẫn tư thế và thử thách tương ứng.",
+            "Tải gói ảnh lên URL được cấp. Nếu URL hết hạn, lấy URL mới cho chính phiên đó rồi báo hoàn tất.",
+            "Core theo dõi kết quả xử lý. Phân biệt tìm trùng 1:N với so khớp 1:1. Khi lỗi tạm thời, giữ mã lượt để kiểm tra lại."
+        ],
+        "checks": [
+            "Ảnh thiếu hoặc không đạt có hướng dẫn chụp lại.",
+            "Trùng mặt không làm lộ danh tính khách khác."
+        ],
+        "block": "",
+        "state": 1,
+        "why": "Core và Face có các API tạo phiên, tải ảnh và trả trạng thái. Mini App có mã chụp nhiều tư thế nhưng luồng đăng ký mới tại shop chưa được nối.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Infra",
+                "why": "Đã nối phiên chụp, cấp lại URL, hoàn tất và đọc kết quả. Infra đã cấu hình MinIO, Qdrant."
+            },
+            "team": {
+                "state": 1,
+                "area": "Mini App · Face",
+                "why": "Có mã chụp theo tư thế. Chưa nối vào luồng shop đang phát hành.",
+                "missing": [
+                    {
+                        "who": "Tín, Hùng",
+                        "what": "Nối tạo lượt shop với màn hình chụp và thử giao dịch đầu cuối.",
+                        "wait": "Cần Mini App nhận mã mời shop"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "g": 0,
+        "id": "reopen",
+        "name": "Mở lại QR và ưu đãi",
+        "people": "Lemo, Tín, Hùng",
+        "api": ["A144", "A133", "A145", "A159", "A165"],
+        "ref": "voucher",
+        "goal": "Khách đã có hồ sơ cần lấy lại QR hoặc xem voucher hiện tại.",
+        "steps": [
+            "Đọc hồ sơ của phiên Zalo và xác định luồng khách. QR trong màn hình nhận ảnh và mở lại bằng hồ sơ là hai điểm vào.",
+            "Khách booth mở lại qua xác minh số theo luồng web được hỗ trợ. Khách Acquisition xác minh ảnh JPEG qua Core và Face 1:1.",
+            "Đọc cả trạng thái QR và voucher. Chỉ hiển thị voucher phù hợp, kể cả trạng thái đã dùng, hết hạn hoặc thu hồi."
+        ],
+        "checks": [
+            "Sai số hoặc sai mặt không trả QR.",
+            "Khách chưa được cấp voucher vẫn mở hồ sơ bình thường."
+        ],
+        "block": "",
+        "state": 1,
+        "why": "Mini App có mã hiện QR voucher shop trong luồng nhận ảnh booth. Khách Acquisition có API mở lại QR qua Face 1:1. Cần thử mở lại từ hồ sơ sau khi thoát luồng nhận ảnh và với thiết bị thật.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core",
+                "why": "Đã có tra hồ sơ, kiểm số, mở QR bằng số và xác minh khuôn mặt."
+            },
+            "team": {
+                "state": 1,
+                "area": "Mini App",
+                "why": "Mini App hiện QR trong luồng nhận ảnh. Cần kiểm thử mở lại ngoài phiên nhận ảnh và luồng Acquisition trên Zalo.",
+                "missing": [
+                    {
+                        "who": "Tín",
+                        "what": "Kiểm thử mở lại QR từ hồ sơ sau khi thoát màn hình nhận ảnh, gồm đã dùng, hết hạn và thu hồi.",
+                        "wait": "Chờ kiểm thử trên thiết bị"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "g": 1,
+        "id": "invite",
+        "name": "Mời khách mới tại shop",
+        "people": "Lemo, Hùng, Tín",
+        "api": ["A129", "A008", "A143", "A133"],
+        "ref": "acq",
+        "goal": "Ghi nhận đúng shop giới thiệu khi khách mở Mini App bằng mã mời.",
+        "steps": [
+            "Nhân viên kiểm tra thiết bị thuộc đúng shop. Backend camera yêu cầu mã mời từ Core.",
+            "Khi màn hình shop và Mini App đã tích hợp, khách quét mã bằng Zalo. Mini App giữ invitationCode, mở phiên rồi kiểm tra số.",
+            "Khách mới tiếp tục đăng ký Acquisition. Với hồ sơ đã có, quay về luồng của chủ hồ sơ và giữ nguyên nguồn mời."
+        ],
+        "checks": [
+            "Thiết bị bị khóa không tạo được mã. Mã thiết bị đã tạo trước khi khóa hoặc thu hồi token cũng ngừng dùng được.",
+            "Khách từ booth quét lại không bị chuyển sang nguồn shop."
+        ],
+        "block": "",
+        "state": 1,
+        "why": "Core đã cấp mã mời cho thiết bị shop. Chưa có màn hình nào ở shop hiện QR mời, và Mini App chưa đọc mã này.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core",
+                "why": "Đã xác thực thiết bị và cấp mã mời gắn với shop, hạn 15 phút. Khóa thiết bị hoặc thu hồi token ngay thì mã cũ bị từ chối (410)."
+            },
+            "team": {
+                "state": 0,
+                "area": "Mini App · Màn hình tại shop",
+                "why": "Repo camera không gọi API mã mời. Mini App nhận ra tham số shopInvite nhưng lại mở form đăng ký booth cũ.",
+                "missing": [
+                    {
+                        "who": "Chưa giao",
+                        "what": "Làm màn hình ở quầy shop: gọi POST /shop-acquisition-invites, hiện QR và xin mã mới khi còn 2 phút.",
+                        "wait": "Lead giao người làm"
+                    },
+                    {
+                        "who": "Tín",
+                        "what": "Mini App đọc shopInvite trên đường dẫn và đưa khách vào luồng đăng ký tại shop."
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "g": 1,
+        "id": "acquisition",
+        "name": "Đăng ký khách từ shop",
+        "people": "Lemo, Tín, Hùng",
+        "api": [
+            "A001",
+            "A002",
+            "A003",
+            "A004",
+            "A005",
+            "A171",
+            "A006",
+            "A007",
+            "A144",
+            "A008",
+            "A133"
+        ],
+        "ref": "acq",
+        "goal": "Hoàn tất hồ sơ Acquisition, gắn shop mời và cấp QR định danh.",
+        "steps": [
+            "Khi tính năng được bật, kiểm số và đọc điều khoản của shop. Gửi invitationCode do thiết bị shop cấp, phoneCheckId và các trường đăng ký của API shop.",
+            "Mở phiên chụp, tải ảnh, báo hoàn tất và đọc lại trạng thái. Nếu mất phản hồi hãy tra đúng lượt.",
+            "Chốt hồ sơ bằng finalize. Khách nhận QR, còn ưu đãi phụ thuộc nội dung uống sữa được duyệt trong Cộng đồng."
+        ],
+        "checks": [
+            "Hai shop giới thiệu cùng khách chỉ ghi nhận một nguồn.",
+            "Ngay sau khi tạo hồ sơ chưa ghi NU và chưa tự cấp voucher."
+        ],
+        "block": "",
+        "state": 1,
+        "why": "Core đã có đủ API đăng ký tại shop, đang tắt để chờ số liệu. Mini App chưa gọi API nào của luồng này.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Infra",
+                "why": "Đã triển khai nhóm shop-registrations, từ điều khoản tới chốt đăng ký và cấp QR. Chỉ còn điền cấu hình sau khi chốt số liệu.",
+                "missing": [
+                    {
+                        "who": "Lemo",
+                        "what": "Điền cấu hình rồi bật SHOP_ACQUISITION_ENABLED trên máy chủ.",
+                        "wait": "Có số liệu voucher và điều khoản"
+                    }
+                ]
+            },
+            "team": {
+                "state": 0,
+                "area": "Mini App · Nghiệp vụ",
+                "why": "Mini App chưa gọi API nào trong nhóm shop-registrations. Có thể dùng lại màn quét 5 tư thế đang có.",
+                "missing": [
+                    {
+                        "who": "Tín",
+                        "what": "Hiện điều khoản của shop, nhập thông tin rồi tạo lượt bằng POST /shop-registrations kèm mã mời."
+                    },
+                    {
+                        "who": "Tín",
+                        "what": "Nối màn quét 5 tư thế với nhóm capture, upload-url, complete rồi gọi finalize để nhận QR."
+                    },
+                    {
+                        "who": "Anh Sơn · James",
+                        "what": "Chốt phiên bản và link điều khoản, số tiền và số ngày hiệu lực của voucher.",
+                        "wait": "Anh Sơn và James chốt số liệu"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "g": 1,
+        "id": "scan",
+        "name": "Kiểm tra QR tại quầy",
+        "people": "Lemo, Hùng, Trường",
+        "api": ["A129", "A157", "A165", "A177"],
+        "ref": "scan",
+        "goal": "Camera kiểm tra quyền dùng ưu đãi trước khi nhân viên xác nhận giao dịch.",
+        "steps": [
+            "Camera gửi QR, ảnh, mã yêu cầu và token thiết bị. Core kiểm tra shop, thiết bị và mã khách.",
+            "Đọc chế độ Face. required so mặt trước khi trả kết quả, post xử lý nền, off dùng QR cho quyết định voucher.",
+            "Nếu validated, giữ checkId cho bước đổi. Nếu not_validated, xem lý do. Khi mất mạng, gửi lại cùng mã và nội dung."
+        ],
+        "checks": [
+            "Phân biệt từ chối nghiệp vụ với sự cố mạng hoặc Face.",
+            "Kiểm tra thành công vẫn phải chờ xác nhận đổi mới có biên nhận."
+        ],
+        "block": "",
+        "state": 1,
+        "why": "Core đã kiểm QR, thiết bị và điều kiện voucher. Thời điểm so mặt phụ thuộc cấu hình. Chờ xác nhận bản camera tại shop và nghiệm thu.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core",
+                "why": "Core kiểm QR, thiết bị và voucher. Chế độ required so mặt trước, post so trong nền, off không so mặt và không ghi NU."
+            },
+            "team": {
+                "state": 1,
+                "area": "Camera shop · Face",
+                "why": "Có ghi nhận tích hợp từ lần rà camera trước. Cần xác nhận bản đang dùng và kiểm thử trên thiết bị.",
+                "missing": [
+                    {
+                        "who": "Hùng",
+                        "what": "Chốt bản camera và thử hợp lệ, từ chối, lỗi mạng, CHECK_IN_PROGRESS và gửi lại cùng requestId.",
+                        "wait": "Chờ camera tại shop"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "g": 1,
+        "id": "redeem",
+        "name": "Xác nhận đổi voucher",
+        "people": "Lemo, Hùng",
+        "api": ["A157", "A158", "A151"],
+        "ref": "redeem",
+        "goal": "Nhân viên xác nhận giao dịch và chỉ trừ ưu đãi một lần tại đúng cửa hàng.",
+        "steps": [
+            "Lấy checkId vừa được xác minh. Kiểm tra quyền lợi khách sử dụng trước khi xác nhận tại quầy.",
+            "Với lần đổi đầu, thiết bị gốc gửi checkId trong 120 giây. Core kiểm lại QR, voucher và quyền thiết bị trước khi ghi biên nhận.",
+            "Lần đầu trả 201. Mất phản hồi thì gửi lại đúng checkId để nhận 200 cùng biên nhận đã ghi, kể cả sau 120 giây nếu thiết bị còn hợp lệ."
+        ],
+        "checks": [
+            "Hai camera cùng đổi chỉ tạo một biên nhận.",
+            "Hết hạn hoặc sai thiết bị không được ghi đổi mới."
+        ],
+        "block": "",
+        "state": 1,
+        "why": "Core đã ghi biên nhận và đổi voucher trong cùng giao dịch. Camera và loa vẫn cần nghiệm thu tại shop.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Admin",
+                "why": "Đã kiểm checkId, chống đổi trùng, ghi biên nhận và nối báo cáo đối soát trên Admin."
+            },
+            "team": {
+                "state": 1,
+                "area": "Camera shop",
+                "why": "Cần đối chiếu bản camera đang triển khai và kết quả loa trên giao dịch thật.",
+                "missing": [
+                    {
+                        "who": "Hùng",
+                        "what": "Thử một biên nhận, gửi lại, voucher hết hạn hoặc đã dùng và xác nhận loa báo đúng.",
+                        "wait": "Chờ camera tại shop"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "g": 1,
+        "id": "return",
+        "name": "Khách quay lại và ghi NU",
+        "people": "Lemo, Hùng, Anh Sơn",
+        "api": ["A157", "A165", "A148", "A152", "A067"],
+        "ref": "nu",
+        "goal": "Ghi công cho shop mời khi khách Acquisition quay lại và đủ điều kiện theo luật.",
+        "steps": [
+            "Đối chiếu shop mời, nội dung uống sữa còn được duyệt, số tương tác hợp lệ và lịch sử NU của khách.",
+            "Chế độ required cần kết quả Face khớp. Ở chế độ post, chờ worker có ảnh và so khớp trước khi ghi NU. Chế độ off không ghi NU.",
+            "Đối chiếu luật và lượt quét trong báo cáo. Shop A mời, khách quay lại shop B thì A nhận NU, B là nơi phục vụ."
+        ],
+        "checks": [
+            "Khách booth không được tính NU. Thử thiếu một điều kiện.",
+            "Quét lại hoặc hai camera gửi đồng thời chỉ có một NU cho khách."
+        ],
+        "block": "",
+        "state": 1,
+        "why": "Core đã xét NU theo shop mời, cờ minh chứng, tương tác hợp lệ, lịch sử NU và Face. Cần nghiệm thu với khách Acquisition. Một lượt quay lại có thể đủ NU dù voucher không đổi được.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Admin",
+                "why": "Đã có xét điều kiện NU, xử lý nền và báo cáo ghi công cho shop mời."
+            },
+            "team": {
+                "state": 1,
+                "area": "Mini App · Cộng đồng · Camera",
+                "why": "Camera không cần làm gì riêng cho NU, chỉ gửi lượt quét như bình thường.",
+                "missing": [
+                    {
+                        "who": "Tín",
+                        "what": "Xong đăng ký tại shop trên Mini App, vì chỉ khách do shop mời mới được tính NU."
+                    },
+                    {
+                        "who": "Hùng · Lemo · Tín",
+                        "what": "Chạy thử một khách từ lúc shop mời, đăng ảnh, đủ tương tác, quay lại quét QR và thấy đúng một NU."
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "g": 1,
+        "id": "sku",
+        "name": "Điều kiện sản phẩm tại quầy",
+        "people": "Lemo, Anh Sơn, Abbott, Hùng",
+        "api": ["A157", "A158"],
+        "ref": "scan",
+        "goal": "Chốt cách áp dụng ưu đãi khi một hóa đơn có nhiều sản phẩm hoặc nhiều voucher.",
+        "steps": [
+            "Liệt kê sản phẩm, cửa hàng tham gia và các tình huống loại trừ.",
+            "Thống nhất dữ liệu đơn hàng, cách chọn voucher và câu thông báo của camera khi khách không đủ điều kiện.",
+            "Chạy bộ hóa đơn mẫu và so tiền thực tế với biên nhận trước khi mở cho cửa hàng."
+        ],
+        "checks": [
+            "Xác nhận ví dụ đúng SKU và sai SKU.",
+            "Có quyết định cho hóa đơn có nhiều voucher."
+        ],
+        "block": "",
+        "state": 0,
+        "why": "Chưa thấy dữ liệu dòng hàng và bước chọn ưu đãi theo SKU trong API kiểm QR hoặc đổi voucher. Hai API liên quan hiện chỉ là nền tảng để bổ sung.",
+        "parts": {
+            "lemo": {
+                "state": 7,
+                "area": "Core",
+                "why": "Chưa có xử lý theo dòng hàng. Cần chốt danh sách SKU và quy tắc nhiều ưu đãi trước khi triển khai.",
+                "missing": [
+                    {
+                        "who": "Lemo",
+                        "what": "Nhận danh sách sản phẩm trong hóa đơn khi kiểm QR và chọn voucher theo sản phẩm.",
+                        "wait": "Anh Sơn và Abbott chốt quy tắc"
+                    }
+                ]
+            },
+            "team": {
+                "state": 7,
+                "area": "Nghiệp vụ · Camera",
+                "why": "Cần xác nhận quy tắc hóa đơn và dữ liệu do camera gửi.",
+                "missing": [
+                    {
+                        "who": "Anh Sơn · Abbott",
+                        "what": "Chốt sản phẩm nào được giảm, cách chọn khi khách có nhiều voucher và camera lấy hóa đơn từ đâu.",
+                        "wait": "Anh Sơn và Abbott chốt quy tắc"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "g": 2,
+        "id": "join",
+        "name": "Tham gia Cộng đồng",
+        "people": "Lemo, Tín",
+        "api": [
+            "A057",
+            "A105",
+            "A055",
+            "A106",
+            "A108",
+            "A107",
+            "A190",
+            "A191",
+            "A192",
+            "A193"
+        ],
+        "ref": "invite",
+        "goal": "Khách có tài khoản web gắn với hồ sơ Sesame và đăng nhập lại được.",
+        "steps": [
+            "Khách booth quét QR ở máy, nhập OTP là có tài khoản. Lần sau đăng nhập web bằng số điện thoại và OTP, phiên giữ 24 giờ.",
+            "Với đường mã mời, Mini App xin mã 6 ký tự hạn 7 ngày. Khách nhập mã, tên, số điện thoại và mật khẩu trên web. API invites/redeem dành cho phương án backend riêng.",
+            "Đăng nhập rồi kiểm tra hồ sơ đã liên kết. Khi mã đã dùng hãy hướng dẫn đăng nhập, nếu hết hạn hãy lấy mã mới."
+        ],
+        "checks": [
+            "Mã sai và số sai cùng trả thông báo chung.",
+            "Thử dùng lại mã và kiểm tra tài khoản liên kết duy nhất."
+        ],
+        "block": "",
+        "state": 1,
+        "why": "Khách booth vào bằng OTP và đăng nhập lại bằng OTP đã nối đủ. Đường mã mời còn thiếu Mini App gọi API cấp mã. OTP chưa gửi được tới khách, xem mục nhận ảnh bằng OTP.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core",
+                "why": "Đã có đăng nhập bằng OTP hoặc mật khẩu, chuyển phiên từ Mini App, cấp và đổi mã mời, đăng xuất và đọc hồ sơ. Chưa có đổi mật khẩu, khách quên mật khẩu thì dùng OTP."
+            },
+            "team": {
+                "state": 1,
+                "area": "Mini App · Cộng đồng",
+                "why": "Web đã có đăng nhập OTP, trang /sso và ô mã mời. Mini App chưa gọi API cấp mã mời.",
+                "missing": [
+                    {
+                        "who": "Tín",
+                        "what": "Mini App gọi POST /mini-app/community-invites và hiện mã 6 ký tự kèm nút mở web. Khách từ shop cần mã này để vào web.",
+                        "wait": "Lead chốt còn dùng mã mời hay chuyển hết sang OTP"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "g": 2,
+        "id": "profile",
+        "name": "Hồ sơ và thông báo",
+        "people": "Lemo, Tín",
+        "api": ["A099", "A108", "A109", "A112", "A113", "A114", "A115", "A187"],
+        "ref": "invite",
+        "goal": "Thành viên quản lý hồ sơ cá nhân và thông báo của mình.",
+        "steps": [
+            "Đăng nhập, xem trang chủ và mở hồ sơ, đối chiếu tên và hạng.",
+            "Cập nhật thông tin được phép. Nếu đã nhận ảnh booth, chọn ảnh đó làm đại diện.",
+            "Mở danh sách thông báo, đánh dấu từng mục hoặc tất cả rồi kiểm tra số chưa đọc."
+        ],
+        "checks": [
+            "Đăng nhập lại vẫn thấy hồ sơ vừa lưu.",
+            "Tài khoản chưa có ảnh booth vẫn xem được hồ sơ."
+        ],
+        "block": "",
+        "state": 6,
+        "why": "Đã có hồ sơ, hạng, đổi tên, avatar mẫu, đặt ảnh booth làm đại diện và thông báo. ",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core",
+                "why": "Đã có API hồ sơ, ảnh booth, đặt avatar, hạng thành viên và thông báo."
+            },
+            "team": {
+                "state": 6,
+                "area": "Cộng đồng",
+                "why": "Web đã có hồ sơ, thông báo và nút đặt ảnh booth làm đại diện."
+            }
+        }
+    },
+    {
+        "g": 2,
+        "id": "publish",
+        "name": "Đăng bài, ảnh và clip",
+        "people": "Lemo, Tín",
+        "api": [
+            "A089",
+            "A100",
+            "A101",
+            "A171",
+            "A102",
+            "A092",
+            "A091",
+            "A103",
+            "A104",
+            "A093"
+        ],
+        "ref": "clip",
+        "goal": "Thành viên gửi bài để Admin duyệt trước khi lên bảng tin.",
+        "steps": [
+            "Chọn chủ đề và viết nội dung. Dùng tối đa 4 ảnh hoặc một clip MP4/MOV dài tối đa 60 giây, 100 MB.",
+            "Với clip, khai báo tệp để xin link, PUT trong 15 phút rồi xác nhận hoàn tất. Gắn tệp đã nhận vào bài.",
+            "Gửi bài và mở Bài của tôi. Trạng thái pending là chờ duyệt. Nếu bị từ chối, đọc lý do trước khi đăng lại."
+        ],
+        "checks": [
+            "Không cho trộn ảnh với clip. Giữ nội dung khi tải lỗi.",
+            "Bài chờ duyệt chỉ xuất hiện trong danh sách của tác giả và nơi kiểm duyệt."
+        ],
+        "block": "",
+        "state": 1,
+        "why": "Web đã đăng bài kèm ảnh, đăng ảnh booth, có trang Bài của tôi và lý do từ chối. Chưa có tải clip. Ảnh đã tải mà chưa đăng vẫn mở được bằng link tới khi được dọn.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Infra",
+                "why": "Đã có lưu ảnh, cấp URL tải clip, hoàn tất, tạo bài và trả bài của tác giả cùng lý do từ chối."
+            },
+            "team": {
+                "state": 1,
+                "area": "Cộng đồng",
+                "why": "Web đăng được bài kèm ảnh và ảnh booth, xem được clip. Chưa cho tải clip lên.",
+                "missing": [
+                    {
+                        "who": "Tín",
+                        "what": "Thêm nút chọn clip MP4 hoặc MOV, tối đa 60 giây và 100 MB."
+                    },
+                    {
+                        "who": "Tín",
+                        "what": "Gọi POST /community/uploads/clip, tải file lên link nhận được, gọi complete rồi gắn clip vào bài."
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "g": 2,
+        "id": "feed",
+        "name": "Bảng tin và tương tác",
+        "people": "Lemo, Tín",
+        "api": ["A089", "A090", "A094", "A095", "A096", "A097", "A098", "A056"],
+        "ref": "review",
+        "goal": "Thành viên đọc bài đã duyệt, tương tác và báo cáo nội dung.",
+        "steps": [
+            "Chọn chủ đề, đọc bài đã công khai và tải trang tiếp theo khi còn dữ liệu.",
+            "Thích bài, bình luận, xóa bình luận của mình hoặc gửi báo cáo kèm lý do.",
+            "Khi đồng bộ hoạt động qua backend Community, giữ eventId cho lần gửi lại. Đối chiếu loại tương tác với luật NU."
+        ],
+        "checks": [
+            "Bài ẩn biến mất khỏi bảng tin.",
+            "Gửi lại cùng sự kiện không tăng bộ đếm hai lần."
+        ],
+        "block": "",
+        "state": 6,
+        "why": "Web đã đọc bảng tin, thích, bình luận, đọc thêm bình luận và báo cáo bài. Khách vào bằng OTP tương tác được bình thường.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core",
+                "why": "Đã có bảng tin, tương tác, đọc từng trang bình luận và nhận sự kiện, cho cả khách vào bằng OTP."
+            },
+            "team": {
+                "state": 6,
+                "area": "Cộng đồng",
+                "why": "Web đã nối đủ, gồm đọc từng trang bình luận."
+            }
+        }
+    },
+    {
+        "g": 2,
+        "id": "review",
+        "name": "Kiểm duyệt bài viết",
+        "people": "Lemo, Vận hành, Tín",
+        "api": [
+            "A060",
+            "A061",
+            "A062",
+            "A063",
+            "A064",
+            "A066",
+            "A065",
+            "A068",
+            "A069",
+            "A070",
+            "A091",
+            "A217",
+            "A218"
+        ],
+        "ref": "review",
+        "goal": "Cổng Admin quản lý bài chờ, báo cáo vi phạm và khôi phục nội dung.",
+        "steps": [
+            "Mở Cộng đồng, lọc bài pending. Người có quyền xem ảnh hoặc clip đối chiếu nội dung với tiêu chí duyệt.",
+            "ADMIN duyệt hoặc từ chối kèm lý do tối đa 300 ký tự. Bài đã duyệt mới xuất hiện trên bảng tin.",
+            "Khi có báo cáo, xử lý rồi đóng báo cáo. Bài xóa mềm phải được khôi phục về ẩn và được hiện lại mới công khai."
+        ],
+        "checks": [
+            "Người gửi bài bị từ chối đọc được lý do.",
+            "Bài vừa khôi phục vẫn ẩn cho tới khi có thao tác hiện. Khách không xóa được bài đang bị ẩn hoặc đã bị gỡ. Bài đang bị báo cáo mà khách tự xóa thì vẫn được giữ để tra cứu và không ai khôi phục được."
+        ],
+        "block": "",
+        "state": 1,
+        "why": "Core và Admin đã duyệt bài, xử lý báo cáo, quản lý hiển thị và khóa/mở khóa thành viên web. Các ca che lý do khóa, dữ liệu màn hình cũ và lý do sau khi cắt khoảng trắng cần được xác minh lại trước khi bàn giao.",
+        "parts": {
+            "lemo": {
+                "state": 1,
+                "area": "Core · Admin",
+                "why": "Core và Admin đã duyệt bài, xử lý báo cáo, quản lý hiển thị và khóa/mở khóa thành viên web. Các ca che lý do khóa, dữ liệu màn hình cũ và lý do sau khi cắt khoảng trắng cần được xác minh lại trước khi bàn giao.",
+                "missing": [
+                    {
+                        "who": "Lemo, James",
+                        "what": "Xác nhận ba ca hồi quy và chốt thời hạn, phạm vi khóa cùng yêu cầu audit.",
+                        "wait": "Chờ xác nhận nghiệp vụ và kiểm thử"
+                    }
+                ]
+            },
+            "team": {
+                "state": 6,
+                "area": "Cộng đồng",
+                "why": "Trang Bài của tôi đã hiện trạng thái và lý do từ chối."
+            }
+        }
+    },
+    {
+        "g": 2,
+        "id": "milk",
+        "name": "Duyệt nội dung uống sữa",
+        "people": "Lemo, Vận hành, Tín",
+        "api": ["A061", "A062", "A063", "A064", "A067", "A056", "A144"],
+        "ref": "roles",
+        "goal": "Đánh giá nội dung hợp lệ để xét ưu đãi Acquisition và điều kiện NU.",
+        "steps": [
+            "Người có quyền mở trang duyệt, tìm đúng tác giả, xem ảnh hoặc clip trong phạm vi cho phép.",
+            "ADMIN xác nhận hoặc từ chối. Duyệt nội dung hợp lệ có thể đưa bài đang chờ lên bảng tin và xét cấp ưu đãi.",
+            "Kiểm tra hồ sơ và trạng thái voucher. Khi gỡ duyệt, đối chiếu lại cờ nội dung. Thu hồi voucher đã cấp là thao tác riêng."
+        ],
+        "checks": [
+            "Chỉ ADMIN được quyết định duyệt nội dung uống sữa.",
+            "Gửi lặp sự kiện không cấp thêm voucher."
+        ],
+        "block": "",
+        "state": 1,
+        "why": "Admin có hàng chờ, xem ảnh và clip, gửi quyết định. Core xử lý kết quả và điều kiện ưu đãi. Theo spec, trang duyệt còn phải hiện điểm gợi ý của model, phần này chưa có.",
+        "parts": {
+            "lemo": {
+                "state": 1,
+                "area": "Core · Admin",
+                "why": "Đã có hàng chờ, xem ảnh và clip, lưu quyết định và xét ưu đãi. Chưa hiện điểm gợi ý.",
+                "missing": [
+                    {
+                        "who": "Lemo",
+                        "what": "Core gọi model chấm ảnh và clip, trang Duyệt ảnh hiện điểm gợi ý bé uống sữa.",
+                        "wait": "Có API chấm điểm từ nhóm Face"
+                    }
+                ]
+            },
+            "team": {
+                "state": 1,
+                "area": "Face · Mini App",
+                "why": "Mini App đã đọc trạng thái ưu đãi. Repo Face chưa có API chấm nội dung bé uống sữa.",
+                "missing": [
+                    {
+                        "who": "Hùng · Trường",
+                        "what": "Làm API chấm ảnh và clip bé uống sữa, trả điểm gợi ý cho Core."
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "g": 2,
+        "id": "activity",
+        "name": "Check-in, khảo sát và sự kiện",
+        "people": "Lemo, Tín",
+        "api": ["A079", "A080", "A081", "A082", "A087", "A088"],
+        "ref": "community",
+        "goal": "Theo dõi các hoạt động mà thành viên có thể tham gia trên web.",
+        "steps": [
+            "Khi khách cho phép định vị, lấy tọa độ hiện tại và gửi lat, lng cùng yêu cầu check-in tại cửa hàng đã chọn.",
+            "Mở khảo sát đang hoạt động, hoàn tất câu trả lời rồi kiểm tra phản hồi.",
+            "Xem sự kiện sắp tới và đăng ký. Kiểm tra kết quả ghi nhận cho đúng tài khoản."
+        ],
+        "checks": [
+            "Kiểm tra lại kết quả sau khi tải lại trang.",
+            "Thử gửi khi hoạt động đã đóng và xác nhận thông báo phù hợp."
+        ],
+        "block": "",
+        "state": 6,
+        "why": "Check-in, khảo sát và sự kiện đã nối, cho cả khách vào bằng OTP. Check-in ngoài 300 m hoặc lần hai trong ngày bị chặn. Tạo khảo sát, cửa hàng và livestream nằm ở mục Quản lý nội dung Cộng đồng.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core",
+                "why": "Đã xử lý check-in theo tọa độ, khảo sát và đăng ký sự kiện."
+            },
+            "team": {
+                "state": 6,
+                "area": "Cộng đồng",
+                "why": "Web đã gửi tọa độ khi check-in. Khảo sát và sự kiện đã có lời gọi."
+            }
+        }
+    },
+    {
+        "g": 2,
+        "id": "learn",
+        "name": "Xem video và trả lời câu hỏi",
+        "people": "Lemo, Tín",
+        "api": ["A083", "A084", "A085", "A086"],
+        "ref": "community",
+        "goal": "Theo dõi lượt xem nội dung học tập và câu trả lời cuối video.",
+        "steps": [
+            "Thành viên chọn clip từ thư viện. Bắt đầu lượt xem đúng clip.",
+            "Khi xem xong, gửi hoàn thành và đọc kết quả của máy chủ.",
+            "Nộp câu trả lời cho đúng clip. Kiểm tra kết quả, sau đó mở lại thư viện."
+        ],
+        "checks": [
+            "Kiểm tra khi khách thoát và quay lại giữa chừng.",
+            "Nộp lại câu trả lời không làm phát sinh thưởng trùng."
+        ],
+        "block": "",
+        "state": 6,
+        "why": "Web đã gọi danh sách video, bắt đầu, hoàn thành và nộp đáp án. Core tính kết quả từng bước. Thêm video và câu đố nằm ở mục Quản lý nội dung Cộng đồng.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core",
+                "why": "Đã xử lý danh sách, bắt đầu, kết thúc video và nộp đáp án."
+            },
+            "team": {
+                "state": 6,
+                "area": "Cộng đồng",
+                "why": "Web đã nối các bước xem và trả lời."
+            }
+        }
+    },
+    {
+        "g": 2,
+        "id": "content",
+        "name": "Quản lý nội dung Cộng đồng",
+        "people": "Lemo, Vận hành",
+        "api": [
+            "A194",
+            "A195",
+            "A196",
+            "A197",
+            "A198",
+            "A199",
+            "A200",
+            "A201",
+            "A202",
+            "A203",
+            "A204",
+            "A205",
+            "A206",
+            "A207",
+            "A208",
+            "A209",
+            "A210",
+            "A211",
+            "A212",
+            "A213",
+            "A214"
+        ],
+        "ref": "content",
+        "goal": "Admin tự tạo chủ đề, khảo sát, video, ưu đãi, cửa hàng, livestream và hạng thành viên, không phải sửa database.",
+        "steps": [
+            "Vào Cộng đồng trong Admin, mở tab Nội dung, chọn loại cần quản lý rồi tìm mục.",
+            "Tạo hoặc sửa bằng form. ADMIN lưu là áp dụng ngay, OPERATOR gửi yêu cầu và chờ ADMIN duyệt.",
+            "Ngừng dùng thì tắt, không xóa. Mở web Cộng đồng để kiểm tra mục vừa đổi."
+        ],
+        "checks": [
+            "OPERATOR gửi thì web chưa đổi cho tới khi được duyệt. VIEWER không tạo hoặc sửa được.",
+            "Tắt một mục thì khách không thấy nữa, điểm và lịch sử cũ vẫn còn."
+        ],
+        "block": "",
+        "state": 6,
+        "why": "Core và Admin đã có đủ danh sách, tạo, sửa và bật tắt cho bảy loại, kèm duyệt và nhật ký.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Admin",
+                "why": "Đã có danh sách, tạo, sửa và bật tắt cho bảy loại, kèm duyệt và nhật ký."
+            }
+        }
+    },
+    {
+        "g": 2,
+        "id": "studio",
+        "name": "Góc ảnh của mẹ",
+        "people": "Lemo, Tín, James",
+        "api": ["A215"],
+        "ref": "spec",
+        "goal": "Mẹ trang trí ảnh hoặc tạo ảnh mới bằng AI, lưu vào album và đăng lên Cộng đồng.",
+        "steps": [
+            "Mẹ mở ảnh booth hoặc tải ảnh lên, đọc và đồng ý điều khoản gửi ảnh cho AI.",
+            "Chọn kiểu ảnh hoặc tự trang trí. Mỗi ngày có số lượt tạo ảnh giới hạn.",
+            "Lưu vào album, tải về hoặc gửi bài chờ duyệt."
+        ],
+        "checks": [
+            "Chưa đồng ý điều khoản thì không gửi ảnh cho AI.",
+            "Tạo ảnh lỗi thì được trả lại lượt."
+        ],
+        "block": "",
+        "state": 0,
+        "why": "Mới có bản mẫu chạy riêng trên máy ở repo sesame_image_decorate, chưa nối với Core và web. Spec xếp API góc ảnh vào tuần 5, từ 06/01 đến 12/01, và cần viết hợp đồng riêng.",
+        "parts": {
+            "lemo": {
+                "state": 7,
+                "area": "Core",
+                "why": "Chưa có API album và lượt tạo ảnh. Cần chốt hợp đồng trước khi làm.",
+                "missing": [
+                    {
+                        "who": "Lemo",
+                        "what": "Làm API album, lượt tạo ảnh mỗi ngày và hàng đợi gọi AI trong Core.",
+                        "wait": "Lead chốt hợp đồng API và nhà cung cấp AI"
+                    }
+                ]
+            },
+            "team": {
+                "state": 1,
+                "area": "Bản mẫu · Cộng đồng",
+                "why": "Bản mẫu đã trang trí và tạo ảnh được trên một máy. Chưa có đăng nhập, nhiều người dùng và nút báo cáo.",
+                "missing": [
+                    {
+                        "who": "Tín",
+                        "what": "Đưa màn hình vào web Cộng đồng và dùng tài khoản đang đăng nhập.",
+                        "wait": "Có API của Core"
+                    },
+                    {
+                        "who": "Abbott",
+                        "what": "Duyệt điều khoản gửi ảnh mẹ và bé cho nhà cung cấp AI.",
+                        "wait": "Abbott duyệt điều khoản"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "g": 3,
+        "id": "points",
+        "name": "Mã sản phẩm và tích điểm",
+        "people": "Lemo, Tín, Vận hành",
+        "api": ["A076", "A077", "A078", "A122", "A123", "A058", "A059"],
+        "ref": "rewards",
+        "goal": "Theo dõi từ lúc cấp mã lon đến khi khách nhận điểm.",
+        "steps": [
+            "Vận hành tạo mã sản phẩm, nhập số lượt dùng và ngày hết hạn, rồi kiểm tra trạng thái đã bật. Khi nghi ngờ sai mã, tắt ngay theo quyền.",
+            "Khách quét mã trên web và kiểm tra lịch sử điểm.",
+            "Đối chiếu lịch sử với hồ sơ thành viên. Khi cần điều chỉnh, ghi lý do và theo dõi yêu cầu duyệt."
+        ],
+        "checks": [
+            "Mã tắt hoặc đã sử dụng không tạo thêm điểm.",
+            "Đối soát tổng điểm sau một yêu cầu điều chỉnh được duyệt."
+        ],
+        "block": "",
+        "state": 6,
+        "why": "Web đã quét mã và xem lịch sử. Admin tạo, tra, khóa mã và điều chỉnh điểm.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Admin",
+                "why": "Đã có tạo mã kèm số lượt và ngày hết hạn, tra, khóa mã và điều chỉnh điểm."
+            },
+            "team": {
+                "state": 6,
+                "area": "Cộng đồng",
+                "why": "Đã có quét mã và đọc lịch sử điểm."
+            }
+        }
+    },
+    {
+        "g": 3,
+        "id": "wallet",
+        "name": "Nhận và dùng ưu đãi trong ví",
+        "people": "Lemo, Tín",
+        "api": ["A116", "A117", "A118", "A119"],
+        "ref": "rewards",
+        "goal": "Thành viên nhận ưu đãi từ danh sách và quản lý quyền sử dụng trong ví Cộng đồng.",
+        "steps": [
+            "Mở danh sách ưu đãi, xem quyền lợi và điều kiện áp dụng.",
+            "Nhấn nhận, chờ kết quả rồi kiểm tra quyền lợi trong ví của chính tài khoản.",
+            "Chọn đúng mục để sử dụng. Voucher shop đứng đầu ví, chỉ trừ khi camera tại shop quét QR và xác nhận đổi, khách không tự bấm dùng được."
+        ],
+        "checks": [
+            "Ưu đãi nhận thành công có trong ví.",
+            "Dùng lại mục đã sử dụng không trừ thêm quyền lợi. Tự bấm dùng voucher shop phải báo VOUCHER_SHOP_ONLY."
+        ],
+        "block": "",
+        "state": 6,
+        "why": "Đã nối danh sách, nhận ưu đãi, xem ví và đánh dấu sử dụng. Voucher shop kèm QR đứng đầu ví, chỉ trừ khi camera shop quét. Web và Mini App hiện voucher đã dùng kèm giờ và voucher hết hạn.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core",
+                "why": "Đã có danh sách, nhận ưu đãi, đọc ví gồm cả voucher shop và sử dụng theo tài khoản."
+            },
+            "team": {
+                "state": 6,
+                "area": "Cộng đồng · Mini App",
+                "why": "Web đã nối ví và ẩn nút xác nhận đã dùng với voucher shop. Mini App cũng đọc ví để hiện voucher."
+            }
+        }
+    },
+    {
+        "g": 3,
+        "id": "gift",
+        "name": "Danh mục quà và tồn kho",
+        "people": "Lemo, Vận hành",
+        "api": ["A071", "A072", "A073", "A120"],
+        "ref": "rewards",
+        "goal": "Quản lý quà đổi điểm theo số lượng thực tế.",
+        "steps": [
+            "Tra danh sách, kiểm tra tên quà, giá điểm và số lượng còn lại.",
+            "Tạo hoặc sửa quà, nhập thêm hoặc bớt tồn kho theo số lượng. Nếu OPERATOR gửi thay đổi, chờ ADMIN duyệt và kiểm tra kết quả.",
+            "Đối chiếu tồn kho mới với số đã đổi trong thời gian chờ. Kiểm tra quà trên web thành viên."
+        ],
+        "checks": [
+            "Thay đổi tồn được áp theo phần chênh lệch.",
+            "Nếu áp dụng làm tồn âm, yêu cầu phải được kiểm tra lại."
+        ],
+        "block": "",
+        "state": 6,
+        "why": "Admin tạo quà, sửa thông tin, bật tắt và nhập thêm hoặc bớt tồn kho. Web đã có danh sách quà.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Admin",
+                "why": "Đã có tạo, sửa quà và điều chỉnh tồn kho theo số lượng, kèm duyệt."
+            },
+            "team": {
+                "state": 6,
+                "area": "Cộng đồng",
+                "why": "Đã có danh sách quà dành cho thành viên."
+            }
+        }
+    },
+    {
+        "g": 3,
+        "id": "orders",
+        "name": "Đổi điểm lấy quà và xử lý đơn",
+        "people": "Lemo, Vận hành, Tín",
+        "api": ["A120", "A121", "A123", "A074", "A075", "A219", "A220"],
+        "ref": "rewards",
+        "goal": "Từ lúc khách chọn quà đến khi vận hành xử lý xong đơn.",
+        "steps": [
+            "Thành viên chọn quà và kiểm tra giá điểm. Core nhận delivery tùy chọn cho quà hiện vật. Khi Web đã nối form, khách có thể điền lúc đổi hoặc cập nhật trong đơn của mình.",
+            "Tra đơn, nơi nhận và trạng thái trên Admin. Chờ đủ địa chỉ trước khi giao. Khi đơn chưa có địa chỉ và đã chuyển Đang giao, API vẫn cho khách điền đúng một lần.",
+            "OPERATOR chuyển Đang giao rồi ADMIN dùng địa chỉ đầy đủ để ghi nhãn. OPERATOR đánh dấu Đã giao. Nếu hủy, áp dụng luồng phê duyệt và kiểm tra điểm, tồn kho."
+        ],
+        "checks": [
+            "Địa chỉ sai không trừ điểm. Hủy hợp lệ hoàn điểm và tồn kho đúng một lần.",
+            "Đơn chờ giao sửa được. Đơn đang giao chưa có địa chỉ điền một lần, có địa chỉ rồi thì từ chối sửa. Kiểm tra dữ liệu hiển thị theo quyền."
+        ],
+        "block": "",
+        "state": 1,
+        "why": "Core và Admin đã có nơi nhận quà hiện vật trên main. Web chưa gửi địa chỉ hoặc gọi trang đơn. Chạy migration AddRewardDelivery trước khi sử dụng bản Core mới.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Admin",
+                "why": "Core, migration và Admin đã merge. Vận hành còn cần áp dụng migration đúng môi trường và chốt thời gian lưu.",
+                "missing": [
+                    {
+                        "who": "Lemo",
+                        "what": "Chạy migration AddRewardDelivery trước khi cập nhật Core và kiểm tra lại danh sách đơn.",
+                        "wait": "Chờ lịch triển khai"
+                    },
+                    {
+                        "who": "Abbott, Lemo",
+                        "what": "Chốt thời hạn lưu và quy trình xóa địa chỉ giao quà.",
+                        "wait": "Chờ xác nhận nghiệp vụ"
+                    }
+                ]
+            },
+            "team": {
+                "state": 1,
+                "area": "Cộng đồng",
+                "why": "Web đã có xác nhận đổi quà và gửi giá điểm. Cần nối luồng điền và sửa địa chỉ.",
+                "missing": [
+                    {
+                        "who": "Tín",
+                        "what": "Thêm trường delivery cho quà hiện vật, danh sách đơn và cập nhật địa chỉ theo canEditDelivery.",
+                        "wait": "Core đã có API"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "g": 3,
+        "id": "policy",
+        "name": "Thiết lập luật ưu đãi booth",
+        "people": "Lemo, Vận hành, Anh Sơn",
+        "api": ["A153", "A154", "A155"],
+        "ref": "roles",
+        "goal": "Kiểm soát giá trị ưu đãi và khoảng thời gian áp dụng tại booth.",
+        "steps": [
+            "Mở Luật ưu đãi, tìm booth và chính sách đang hiệu lực.",
+            "Tạo phiên bản với mức giảm, mốc áp dụng và hạn dùng. Kiểm tra ngày bắt đầu, kết thúc trước khi gửi.",
+            "Sau duyệt, kiểm tra trạng thái luật và cấp thử bằng hồ sơ QA. Giữ biên nhận cũ để đối chiếu."
+        ],
+        "checks": [
+            "Đúng thời điểm chuyển luật chỉ có chính sách phù hợp được chọn.",
+            "Biên nhận cũ vẫn giữ số tiền tại lúc đổi."
+        ],
+        "block": "",
+        "state": 6,
+        "why": "Đã nối danh sách, tạo và đổi trạng thái luật ưu đãi từ Admin tới Core, kèm xử lý yêu cầu duyệt.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Admin",
+                "why": "Đã có danh sách, tạo và thay đổi trạng thái theo quyền phê duyệt."
+            }
+        }
+    },
+    {
+        "g": 3,
+        "id": "nu-rule",
+        "name": "Cấu hình luật tính NU",
+        "people": "Lemo, Anh Sơn, Vận hành",
+        "api": ["A148", "A149", "A152"],
+        "ref": "nu",
+        "goal": "Thống nhất hoạt động nào được tính và khách phải tích lũy bao nhiêu tương tác.",
+        "steps": [
+            "Mở Luật NU và đọc phiên bản đang áp dụng. Ghi nhận ngưỡng và các loại sự kiện được tính.",
+            "Tạo phiên bản mới khi thay đổi tiêu chí. Chờ duyệt nếu gửi dưới vai trò OPERATOR.",
+            "Chạy ca sát ngưỡng với khách Acquisition có nội dung được duyệt và đối chiếu báo cáo."
+        ],
+        "checks": [
+            "Khách thiếu một tương tác chưa đủ điều kiện.",
+            "Bản ghi NU giữ căn cứ và phiên bản luật lúc ghi."
+        ],
+        "block": "",
+        "state": 6,
+        "why": "Admin đọc và gửi ngưỡng NU, bắt buộc ghi lý do. Core xử lý thay đổi và báo cáo theo shop. Cần đối chiếu trên dữ liệu thật trước nghiệm thu.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Admin",
+                "why": "Đã có đọc và cập nhật ngưỡng, xử lý phê duyệt và xem báo cáo NU."
+            }
+        }
+    },
+    {
+        "g": 3,
+        "id": "urbox",
+        "name": "Tích hợp quà UrBox",
+        "people": "Lemo, Tín, James, Anh Sơn",
+        "api": ["A172"],
+        "ref": "spec",
+        "goal": "Xác nhận phạm vi phát quà từ đối tác trong kế hoạch cũ.",
+        "steps": [
+            "Chốt chương trình có dùng UrBox, nhóm đủ điều kiện, ngân sách và người duyệt.",
+            "Nếu được duyệt, thống nhất hợp đồng đối tác, mã giao dịch duy nhất và cách nhận kết quả.",
+            "Thử mất kết nối sau khi đối tác cấp quà. Đối soát trước khi gửi lại."
+        ],
+        "checks": [
+            "Có quyết định phạm vi và hợp đồng được duyệt.",
+            "Một lần đạt điều kiện chỉ phát một quà."
+        ],
+        "block": "",
+        "state": 0,
+        "why": "Có cấu hình URL và tên quyền retry. Chưa thấy mã gửi yêu cầu phát quà, xử lý phản hồi hoặc đối soát UrBox.",
+        "parts": {
+            "lemo": {
+                "state": 7,
+                "area": "Core",
+                "why": "Mới có cấu hình và quyền retry, chưa có luồng phát quà. Cần quyết định có dùng UrBox và hợp đồng kết nối.",
+                "missing": [
+                    {
+                        "who": "Lemo",
+                        "what": "Gửi yêu cầu phát quà sang UrBox, xử lý phản hồi, thử lại và đối soát.",
+                        "wait": "Có hợp đồng API của UrBox"
+                    }
+                ]
+            },
+            "team": {
+                "state": 7,
+                "area": "UrBox · Nghiệp vụ",
+                "why": "Chưa xác nhận phạm vi và hợp đồng phát quà.",
+                "missing": [
+                    {
+                        "who": "Abbott · UrBox",
+                        "what": "Chốt có dùng UrBox không, loại quà và tài khoản kết nối.",
+                        "wait": "Abbott và UrBox xác nhận"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "g": 4,
+        "id": "auth",
+        "name": "Đăng nhập và quản lý phiên",
+        "people": "Lemo, Vận hành",
+        "api": ["A009", "A012", "A010", "A013", "A011"],
+        "ref": "roles",
+        "goal": "Nhân sự truy cập Admin theo quyền của tài khoản được cấp.",
+        "steps": [
+            "Đăng nhập bằng tài khoản nội bộ. Đổi mật khẩu tạm theo yêu cầu và mở Tổng quan.",
+            "Kiểm tra quyền từ hồ sơ phiên. Khi tải lại trang, làm mới phiên rồi đọc lại thông tin đăng nhập.",
+            "Đăng xuất khi hoàn tất. Nếu tài khoản bị khóa, liên hệ ADMIN xác minh."
+        ],
+        "checks": [
+            "Vai trò chỉ xem mở được đúng màn hình đã cấp.",
+            "Phiên đã đăng xuất không thực hiện được thao tác tiếp theo."
+        ],
+        "block": "",
+        "state": 6,
+        "why": "Admin và Core đã có đăng nhập, khôi phục phiên, đọc hồ sơ, đổi mật khẩu và đăng xuất.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Admin",
+                "why": "Đã có đăng nhập, làm mới phiên, hồ sơ, đổi mật khẩu và đăng xuất."
+            }
+        }
+    },
+    {
+        "g": 4,
+        "id": "account",
+        "name": "Cấp tài khoản và phân quyền",
+        "people": "Lemo, Quản trị viên",
+        "api": ["A020", "A021", "A022", "A023", "A024", "A025"],
+        "ref": "roles",
+        "goal": "ADMIN quản lý nhân sự và quyền truy cập hệ thống.",
+        "steps": [
+            "Tìm tài khoản nội bộ trước khi tạo. Chọn VIEWER, OPERATOR hoặc ADMIN theo nhiệm vụ.",
+            "Tạo tài khoản và chuyển mật khẩu tạm qua kênh riêng. Xác nhận người dùng đã đổi mật khẩu.",
+            "Khi nhân sự thay đổi, cập nhật vai trò, thu hồi phiên hoặc khóa tài khoản rồi kiểm tra nhật ký."
+        ],
+        "checks": [
+            "Thử truy cập bằng từng vai trò.",
+            "Kiểm tra tài khoản đã khóa bị từ chối."
+        ],
+        "block": "",
+        "state": 6,
+        "why": "Đã có danh sách, tạo, sửa, khóa, đặt lại mật khẩu và thu hồi phiên. Tài khoản mẫu chỉ được tạo khi bật SEED_DEMO_ADMINS. Máy chủ thật tạo Admin đầu tiên bằng script của Infra.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Admin · Infra",
+                "why": "Đã nối quản lý tài khoản, vai trò, mật khẩu và phiên. Đã có script tạo Admin đầu tiên."
+            }
+        }
+    },
+    {
+        "g": 4,
+        "id": "approval",
+        "name": "Gửi và duyệt thay đổi",
+        "people": "Lemo, Vận hành, Quản trị viên",
+        "api": ["A050", "A051", "A052", "A053", "A054"],
+        "ref": "roles",
+        "goal": "Theo dõi yêu cầu thay đổi từ lúc gửi tới khi dữ liệu được áp dụng.",
+        "steps": [
+            "OPERATOR gửi thay đổi ở màn hình nghiệp vụ. HTTP 202 nghĩa là đang chờ. ADMIN có thể áp dụng trực tiếp theo quyền.",
+            "Vào Yêu cầu thay đổi, so nội dung trước và sau. ADMIN khác người gửi chọn duyệt hoặc từ chối, ghi rõ lý do.",
+            "Nếu OUTDATED, đọc dữ liệu mới và gửi lại. Người gửi có thể hủy lúc đang chờ hoặc nhận khóa thiết bị một lần sau duyệt."
+        ],
+        "checks": [
+            "Không cho phép tự duyệt yêu cầu.",
+            "Dữ liệu đã thay đổi trong lúc chờ gây 409 và không bị ghi đè."
+        ],
+        "block": "",
+        "state": 6,
+        "why": "Đã nối danh sách yêu cầu, duyệt, từ chối, hủy và nhận khóa thiết bị sau phê duyệt.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Admin",
+                "why": "Đã có danh sách yêu cầu, duyệt, từ chối, hủy và nhận khóa sau duyệt."
+            }
+        }
+    },
+    {
+        "g": 4,
+        "id": "locations",
+        "name": "Quản lý trường, shop và booth",
+        "people": "Lemo, Vận hành",
+        "api": [
+            "A042",
+            "A043",
+            "A044",
+            "A045",
+            "A046",
+            "A047",
+            "A048",
+            "A049",
+            "A038",
+            "A039",
+            "A040",
+            "A041",
+            "A037"
+        ],
+        "ref": "roles",
+        "goal": "Thiết lập đúng nơi tổ chức và trạng thái nhận đăng ký.",
+        "steps": [
+            "Tạo hoặc tra trường và shop theo mã duy nhất. Đối chiếu tên địa điểm và trạng thái hoạt động.",
+            "Gắn booth với một trường hoặc một shop, kiểm tra mã trên QR rồi gửi thay đổi.",
+            "Sau khi duyệt, thử quét mã booth khi mở và khi đóng. Khách ở booth đặt tại shop vẫn thuộc nguồn booth."
+        ],
+        "checks": [
+            "QR đúng dẫn đến đúng booth.",
+            "Địa điểm có tên giống nhau được phân biệt theo mã."
+        ],
+        "block": "",
+        "state": 6,
+        "why": "Đã có tạo, sửa và chuyển trạng thái trường, shop, booth. Trang Booth cảnh báo booth chưa có luật ưu đãi. Mini App đã đọc trạng thái booth.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Admin",
+                "why": "Đã có quản lý trường, shop, booth và trả trạng thái booth cho Mini App."
+            },
+            "team": {
+                "state": 6,
+                "area": "Mini App",
+                "why": "Đã đọc trạng thái booth trước khi đăng ký."
+            }
+        }
+    },
+    {
+        "g": 4,
+        "id": "device",
+        "name": "Thiết bị và khóa camera",
+        "people": "Lemo, Hùng, Vận hành",
+        "api": ["A124", "A125", "A126", "A127", "A128", "A054", "A129"],
+        "ref": "roles",
+        "goal": "Kết nối đúng thiết bị vào booth hoặc cửa hàng và xử lý khi mất máy.",
+        "steps": [
+            "Tra mã thiết bị, kiểm tra địa điểm rồi tạo hoặc cập nhật đăng ký.",
+            "Nhận khóa qua quy trình được cấp, chỉ hiện một lần. Dùng devices/me trên máy để xác nhận loại và địa điểm.",
+            "Khi thay khóa, xác nhận khóa mới đã hoạt động. Khi mất máy, khóa ngay và kiểm tra việc từ chối truy cập."
+        ],
+        "checks": [
+            "Thiết bị sai loại không thể tạo phiên của loại khác.",
+            "Sau khi xoay xong, khóa cũ bị từ chối."
+        ],
+        "block": "",
+        "state": 6,
+        "why": "Admin quản lý, chặn, kích hoạt và xoay khóa thiết bị. Máy booth nhập và kiểm mã trong Mini App. Camera shop gửi mã thiết bị theo từng yêu cầu.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Admin",
+                "why": "Đã có quản lý thiết bị, khóa, kích hoạt, xoay khóa và endpoint đọc thiết bị."
+            },
+            "team": {
+                "state": 6,
+                "area": "Mini App · Camera shop",
+                "why": "Mini App có màn nhập mã và tự xóa khi mã bị khóa. Camera shop gửi X-Device-Token và dừng khi bị từ chối."
+            }
+        }
+    },
+    {
+        "g": 4,
+        "id": "customer",
+        "name": "Tra hồ sơ và hỗ trợ khách",
+        "people": "Lemo, Vận hành",
+        "api": ["A014", "A015", "A016", "A017", "A019", "A018", "A156", "A026"],
+        "ref": "roles",
+        "goal": "Phân biệt hồ sơ, lượt đăng ký, QR định danh và voucher để xử lý đúng yêu cầu.",
+        "steps": [
+            "Tìm lượt đăng ký hoặc hồ sơ khách. Kiểm tra nguồn, thời điểm và lịch sử mã trước khi xử lý.",
+            "Khi mất mã, khóa QR theo quyền. Nếu cần cấp lại, ghi lý do và theo dõi duyệt. Thu hồi ưu đãi chưa dùng là thao tác độc lập.",
+            "Mở nhật ký để đối chiếu kết quả với ID khách. Chỉ xem dữ liệu gốc theo quyền được cấp."
+        ],
+        "checks": [
+            "Kiểm tra dữ liệu bị che với VIEWER.",
+            "QR cũ bị khóa và không phát sinh thêm voucher khi cấp lại mã."
+        ],
+        "block": "",
+        "state": 6,
+        "why": "Đã có tra cứu hồ sơ, lịch sử QR, cấp lại, thu hồi QR và voucher từ Admin, kèm nhật ký Core.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Admin",
+                "why": "Đã có tra cứu, cấp lại và thu hồi QR, xử lý voucher và nhật ký."
+            }
+        }
+    },
+    {
+        "g": 4,
+        "id": "sessions",
+        "name": "Phiên booth và cảnh báo",
+        "people": "Lemo, Vận hành, Quản trị viên",
+        "api": ["A027", "A028", "A029", "A026", "A177"],
+        "ref": "photo",
+        "goal": "Tra ảnh, tiến độ và cảnh báo phát sinh sau khi chụp tại booth.",
+        "steps": [
+            "Mở Phiên booth và lọc theo kết quả hoặc tên booth. Chi tiết ghi rõ lý do được hoặc không được voucher.",
+            "Mở Cảnh báo booth để so ảnh phiên này với ảnh khách cũ và xem độ giống. Chỉ Admin mở được ảnh.",
+            "Admin kết luận bình thường hoặc nghi gian lận kèm ghi chú. Kết luận không thu hồi voucher."
+        ],
+        "checks": [
+            "Mở ảnh có dấu vết trong nhật ký.",
+            "Cảnh báo nghi gian lận có ghi chú và người xử lý."
+        ],
+        "block": "",
+        "state": 1,
+        "why": "Admin hiện lý do bằng tiếng Việt, độ giống, ảnh phiên cũ và khách trước dùng cùng điện thoại Zalo để so. Trùng điện thoại chỉ cảnh báo, khách vẫn có voucher.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Admin",
+                "why": "Core trả lý do, độ giống, phiên cũ và khách dùng cùng điện thoại. Màn hình Admin đã hiện đủ."
+            },
+            "team": {
+                "state": 1,
+                "area": "Face",
+                "why": "Đã có API so theo cặp trên main nhưng đang tắt, nên các phiên thật chưa có độ giống để xem.",
+                "missing": [
+                    {
+                        "who": "Hùng · Tín",
+                        "what": "Bật API cặp ảnh trên máy chủ (SESR_BOOTH_PAIRS_ENABLED đang để false)."
+                    },
+                    {
+                        "who": "Hùng",
+                        "what": "Xin quyền dùng thương mại cho model w600k_r50. Hiện chỉ được phép thử nội bộ.",
+                        "wait": "James chốt giấy phép model"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "g": 5,
+        "id": "activation",
+        "name": "Báo cáo Activation",
+        "people": "Lemo, Anh Sơn, James",
+        "api": ["A150"],
+        "ref": "report",
+        "goal": "Đo tỷ lệ khách nhận voucher booth đã sử dụng ưu đãi trong hạn.",
+        "steps": [
+            "Mở Hậu kiểm, chọn Activation. Lọc kỳ theo ngày cấp voucher booth đầu tiên và nơi đặt booth.",
+            "Đếm khách đã đổi hợp lệ đến thời điểm chốt, chia cho số khách được cấp lần đầu. Mỗi khách tính một lần.",
+            "Kiểm tra ví dụ 100 khách nhận, 24 khách đổi thì tỷ lệ là 24%. Nếu mẫu số bằng 0, hiển thị N/A."
+        ],
+        "checks": [
+            "Cấp lại không tăng mẫu số.",
+            "Lượt đổi sau ngày cuối kỳ vẫn tính nếu thuộc cùng nhóm và hợp lệ đến lúc chốt."
+        ],
+        "block": "",
+        "state": 1,
+        "why": "Core và Admin có báo cáo theo ngày cấp đầu tiên. Công thức hiện hành đã có trong code. Cần Abbott xác nhận kỳ chốt và cách đối chiếu trên dữ liệu thực tế.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Admin",
+                "why": "Đã có truy vấn và màn hình Activation theo ngày cấp đầu tiên."
+            },
+            "team": {
+                "state": 7,
+                "area": "Nghiệp vụ",
+                "why": "Cần xác nhận cách tính kỳ và trường hợp cấp lại.",
+                "missing": [
+                    {
+                        "who": "Anh Sơn · James",
+                        "what": "Xác nhận cách chọn kỳ báo cáo (Q4) và cách tính voucher cấp lại (Q5).",
+                        "wait": "Anh Sơn và James trả lời Q4, Q5"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "g": 5,
+        "id": "reconcile",
+        "name": "Đối soát voucher theo shop",
+        "people": "Lemo, Vận hành, Anh Sơn",
+        "api": ["A151", "A216", "A028", "A158"],
+        "ref": "shop",
+        "goal": "Xác nhận khoản giảm thực tế theo shop phục vụ và từng biên nhận.",
+        "steps": [
+            "Chọn tab Đối soát, nhập ngày đổi theo giờ Việt Nam và mã shop phục vụ.",
+            "Tìm biên nhận theo lượt, so thời gian, thiết bị, số tiền lúc đổi và loại voucher. Với lượt Face báo không khớp hoặc lỗi, Admin mở ảnh tại shop và ảnh ở booth để tự so.",
+            "Cộng theo đúng bộ lọc, tách số liệu từng shop với tổng toàn kỳ. Ghi lại các mã lệch để tra nhật ký."
+        ],
+        "checks": [
+            "Gửi lại một xác nhận không cộng tiền lần hai.",
+            "Đổi luật sau giao dịch vẫn giữ nguyên số tiền biên nhận."
+        ],
+        "block": "",
+        "state": 6,
+        "why": "Core và Admin đã merge báo cáo theo shop, biên nhận, số tiền, so mặt và mở ảnh theo quyền. Cần nghiệm thu trên dữ liệu vận hành.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Admin",
+                "why": "Core và Admin đã merge báo cáo theo shop, biên nhận, số tiền, so mặt và mở ảnh theo quyền. Cần nghiệm thu trên dữ liệu vận hành.",
+                "missing": [
+                    {
+                        "who": "Lemo, QA",
+                        "what": "Đối chiếu biên nhận, tiền giảm, quyền ảnh và sự kiện audit bằng giao dịch thử từ camera.",
+                        "wait": "Chờ kiểm thử shop"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "g": 5,
+        "id": "reportnu",
+        "name": "Đối chiếu NU theo shop mời",
+        "people": "Lemo, Anh Sơn, Vận hành",
+        "api": ["A152", "A148"],
+        "ref": "report",
+        "goal": "Kiểm tra số khách đủ điều kiện ghi công cho từng shop mời trong kỳ.",
+        "steps": [
+            "Chọn tab Khách mới và ngày ghi nhận. Lọc shop mời rồi xem từng khách.",
+            "So shop mời với shop phục vụ, số tương tác, phiên bản luật và kết quả Face. Khi worker xử lý chậm, đối chiếu ngày quét gốc.",
+            "Kiểm tra khách trùng và bàn giao số liệu đã xác nhận cho người duyệt thưởng."
+        ],
+        "checks": [
+            "Mỗi khách được tính tối đa một lần.",
+            "Khách từ booth không xuất hiện trong tổng NU của shop."
+        ],
+        "block": "",
+        "state": 6,
+        "why": "Core có báo cáo theo shop mời. Admin nối tab Khách mới, bộ lọc và truy vấn số liệu. Việc ghi NU từ camera được theo dõi riêng.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Admin",
+                "why": "Đã có truy vấn và tab báo cáo theo shop mời, kỳ và lượt ghi nhận."
+            }
+        }
+    },
+    {
+        "g": 5,
+        "id": "monitor",
+        "name": "Giám sát hệ thống và BullMQ",
+        "people": "Lemo",
+        "api": ["A130", "A131", "A132", "A146", "A147", "A178", "A179"],
+        "ref": "core",
+        "goal": "Khoanh vùng sự cố Core, dữ liệu, Face, Qdrant và hàng đợi nền.",
+        "steps": [
+            "ADMIN xem thời điểm cập nhật gần nhất. Kiểm tra liveness của API, readiness của PostgreSQL và Redis, rồi trạng thái các dịch vụ.",
+            "Phân biệt chưa cấu hình với mất kết nối. Nếu lần tải lỗi, đọc mốc dữ liệu cũ trước khi kết luận.",
+            "Khi đọc được BullMQ, gửi core.ping và kiểm tra worker. Mở job lỗi, lấy mã truy vết để tìm thao tác liên quan."
+        ],
+        "checks": [
+            "Khi Redis lỗi, giao diện báo thiếu số liệu thay vì kết luận hàng đợi rỗng.",
+            "Job thử hoàn tất và xem được chi tiết job lỗi nếu có."
+        ],
+        "block": "",
+        "state": 6,
+        "why": "Đã có màn hình Admin, API tổng quan, kiểm tra PostgreSQL, Redis, Face, Qdrant và thao tác gửi job BullMQ. Cần kiểm tra cấu hình từng môi trường khi triển khai.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Admin · Infra",
+                "why": "Đã có giám sát dịch vụ, tác vụ thử BullMQ và cấu hình PostgreSQL, Redis, Qdrant, MinIO."
+            },
+            "team": {
+                "state": 6,
+                "area": "Face",
+                "why": "Đã có kiểm tra liveness và readiness."
+            }
+        }
+    },
+    {
+        "g": 5,
+        "id": "audit",
+        "name": "Tra cứu nhật ký vận hành",
+        "people": "Lemo, Vận hành",
+        "api": ["A026"],
+        "ref": "roles",
+        "goal": "Xác định ai đã thao tác, vào lúc nào và kết quả ra sao.",
+        "steps": [
+            "Mở Nhật ký, chọn khoảng thời gian và nhóm hành động liên quan.",
+            "Lọc theo người thực hiện, kết quả hoặc X-Request-Id. Đối chiếu đúng mã đối tượng trong Chi tiết.",
+            "Phân biệt thành công, bị từ chối 4xx và lỗi 5xx. Ghi mã truy vết cùng bước tái hiện cho bên phụ trách."
+        ],
+        "checks": [
+            "Kiểm tra một lần đăng nhập thành công và một lần bị từ chối.",
+            "Bộ lọc thời gian và phân trang cho số lượng nhất quán."
+        ],
+        "block": "",
+        "state": 6,
+        "why": "Core có cơ chế ghi nhật ký và API tra cứu. Admin có danh sách, lọc và mở chi tiết. Chưa kiểm chứng từng sự kiện trên môi trường chạy thật.",
+        "parts": {
+            "lemo": {
+                "state": 6,
+                "area": "Core · Admin",
+                "why": "Đã có ghi nhật ký và giao diện tra cứu, lọc, xem chi tiết theo mã yêu cầu."
+            }
+        }
+    },
+    {
+        "g": 5,
+        "id": "privacy",
+        "name": "Vòng đời ảnh và quyền sử dụng",
+        "people": "Lemo, Trường, Hùng, Abbott",
+        "api": ["A028", "A062", "A064", "A169", "A176", "A168"],
+        "ref": "spec",
+        "goal": "Quản lý riêng ảnh xác thực, ảnh Community và mục đích huấn luyện.",
+        "steps": [
+            "Liệt kê từng nguồn ảnh, mục đích, phiên bản điều khoản, quyền xem và nơi lưu. Dùng mẫu thử khi chờ phê duyệt.",
+            "Đối chiếu mốc 7 ngày cho ảnh mặt gốc trong đặc tả với cấu hình thực tế. Kiểm tra tác vụ xóa và dấu vết truy cập.",
+            "Tách phạm vi huấn luyện và hậu kiểm. Xác nhận quy trình rút lại đồng ý, xóa bản dẫn xuất và xử lý khách đi luồng OTP."
+        ],
+        "checks": [
+            "Từ chối dùng ảnh huấn luyện phải ngăn chuyển ảnh sang kho đó.",
+            "Có bằng chứng xóa đúng hạn và kiểm tra quyền xem."
+        ],
+        "block": "",
+        "state": 1,
+        "why": "Đã có phân quyền xem ảnh và nhật ký. Ảnh booth không ai nhận bị xóa sau một ngày. Các ảnh còn lại chưa có lịch xóa, và chưa xóa được dữ liệu khi khách yêu cầu.",
+        "parts": {
+            "lemo": {
+                "state": 1,
+                "area": "Core · Admin · Infra",
+                "why": "Đã có bảo vệ ảnh, phân quyền, xóa ảnh chờ sau một ngày và xóa cặp mặt không dùng.",
+                "missing": [
+                    {
+                        "who": "Lemo",
+                        "what": "Xóa dữ liệu theo yêu cầu của khách: ảnh, khuôn mặt bên Face, tên bé và ảnh đại diện.",
+                        "wait": "Đang tạm dừng theo yêu cầu. Cần chốt xóa gì, giữ gì và giữ bao lâu"
+                    },
+                    {
+                        "who": "Lemo",
+                        "what": "Đặt lịch xóa ảnh quét tại shop và ảnh booth đã có khách nhận.",
+                        "wait": "Đang tạm dừng theo yêu cầu. Cần chốt xóa gì, giữ gì và giữ bao lâu"
+                    },
+                    {
+                        "who": "Lemo",
+                        "what": "Đặt lịch xóa ảnh và clip của bài đã bị gỡ hoặc bị báo cáo.",
+                        "wait": "Đang tạm dừng theo yêu cầu. Cần chốt xóa gì, giữ gì và giữ bao lâu"
+                    },
+                    {
+                        "who": "Lemo",
+                        "what": "Gọi định kỳ API dọn dữ liệu cũ của Face. Hiện chưa có lịch nào gọi.",
+                        "wait": "Đang tạm dừng theo yêu cầu. Cần chốt xóa gì, giữ gì và giữ bao lâu"
+                    }
+                ]
+            },
+            "team": {
+                "state": 1,
+                "area": "Face · Nghiệp vụ",
+                "why": "Face đã có API dọn phiên cũ và xóa cặp ảnh. Chưa có API xóa khuôn mặt 5 tư thế của một khách.",
+                "missing": [
+                    {
+                        "who": "Hùng",
+                        "what": "Làm API xóa toàn bộ khuôn mặt của một khách đăng ký tại shop."
+                    },
+                    {
+                        "who": "Hùng",
+                        "what": "Đổi SESR_SESSION_RETENTION_DAYS từ 30 xuống 7 ngày như đã chốt cho ảnh gốc."
+                    },
+                    {
+                        "who": "Abbott",
+                        "what": "Duyệt điều khoản: mục đích dùng ảnh, thời hạn giữ và cách rút đồng ý.",
+                        "wait": "Abbott duyệt điều khoản"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "g": 5,
+        "id": "launch",
+        "name": "Sẵn sàng vận hành và phục hồi",
+        "people": "Lemo, James",
+        "api": ["A131", "A132", "A146", "A147", "A178", "A179", "A170"],
+        "ref": "plan",
+        "goal": "Chứng minh hệ thống chịu được ngày chạy booth và phục hồi được khi có sự cố.",
+        "steps": [
+            "Lập danh sách môi trường, URL, worker, dịch vụ Face và kho ảnh. Thử thao tác trên thiết bị ở đúng mạng triển khai.",
+            "Sao lưu dữ liệu rồi khôi phục trong môi trường tách biệt. Kiểm tra số bản ghi, ảnh và chỉ mục Qdrant.",
+            "Chạy thử tải, ghi thời gian phản hồi p95, tỷ lệ lỗi và hàng đợi. Chốt ngưỡng dừng cùng đầu mối xử lý."
+        ],
+        "checks": [
+            "Diễn tập phục hồi ra môi trường riêng có đối chiếu.",
+            "Có biên bản tải và phương án quay lui trước khi mở."
+        ],
+        "block": "",
+        "state": 1,
+        "why": "Infra đã có sao lưu, khôi phục, image chạy Core, worker và Admin, cùng bộ thử tải. Cần diễn tập lại theo phiên bản triển khai và chốt tên miền, quy mô tải, ngưỡng đạt.",
+        "parts": {
+            "lemo": {
+                "state": 1,
+                "area": "Infra · Core · Admin",
+                "why": "Đã viết và chạy thử sao lưu, khôi phục có đối chiếu, image production, hướng dẫn cập nhật và quay về bản cũ, bộ thử tải. Code đã ở main từ 30/12.",
+                "missing": [
+                    {
+                        "who": "Lemo",
+                        "what": "Cài lên máy chủ thật, cấu hình HTTPS và tên miền, đặt lịch sao lưu và nơi chứa bản sao ngoài máy chủ.",
+                        "wait": "Biết dùng máy chủ và tên miền nào"
+                    },
+                    {
+                        "who": "Lemo",
+                        "what": "Thử tải lại trên máy chủ thật với Face thật. Kết quả hiện tại đo trên máy phát triển với Face giả.",
+                        "wait": "James chốt mức tải cần đạt"
+                    }
+                ]
+            },
+            "team": {
+                "state": 1,
+                "area": "Face",
+                "why": "Face có cấu hình production và API kiểm tra. Tài liệu phát hành của Face vẫn ghi đang bị chặn.",
+                "missing": [
+                    {
+                        "who": "Hùng",
+                        "what": "Hoàn tất danh sách trong docs/release-checklist.md: HTTPS, khóa JWT, thử camera thật và thử khôi phục dữ liệu."
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "g": 5,
+        "id": "risk",
+        "name": "Rà soát shop bất thường",
+        "people": "Lemo, Anh Sơn, Vận hành",
+        "api": ["A151", "A152", "A026"],
+        "ref": "plan",
+        "goal": "Xây dựng cách chọn shop cần kiểm tra dựa trên dữ liệu có thể đối chiếu.",
+        "steps": [
+            "Chọn kỳ và shop. Thu thập số lượt đăng ký, số lần bị chặn, lý do trùng và lượt xác minh không đạt.",
+            "Đối chiếu mẫu số của từng tỷ lệ. Kiểm tra lỗi thiết bị, mất kết nối và lưu lượng thấp trước khi phân loại.",
+            "Mở từng bằng chứng liên quan, ghi người phụ trách và kết luận. Cảnh báo chỉ là tín hiệu để xem xét."
+        ],
+        "checks": [
+            "Có ngưỡng được duyệt và dữ liệu nguồn tái lập được.",
+            "Shop ít lượt không bị kết luận tự động."
+        ],
+        "block": "",
+        "state": 0,
+        "why": "Có thể tra cứu thủ công qua báo cáo và nhật ký. Chưa thấy chức năng xếp loại shop theo ngưỡng hoặc màn hình chuyên biệt. Cảnh báo từng phiên booth là nghiệp vụ khác.",
+        "parts": {
+            "lemo": {
+                "state": 7,
+                "area": "Core · Admin",
+                "why": "Đã có dữ liệu tra cứu, chưa có báo cáo xếp loại riêng. Chờ xác nhận bộ tiêu chí và ngưỡng.",
+                "missing": [
+                    {
+                        "who": "Lemo",
+                        "what": "Làm báo cáo xếp loại shop theo ngưỡng và màn hình riêng trên Admin.",
+                        "wait": "Chốt tiêu chí và ngưỡng"
+                    }
+                ]
+            },
+            "team": {
+                "state": 7,
+                "area": "Nghiệp vụ",
+                "why": "Chưa thống nhất ngưỡng đánh giá shop.",
+                "missing": [
+                    {
+                        "who": "Anh Sơn · James",
+                        "what": "Chốt dấu hiệu nào là bất thường và ngưỡng cảnh báo.",
+                        "wait": "Anh Sơn và James chốt ngưỡng"
+                    }
+                ]
+            }
+        }
+    },
+    {
+        "g": 5,
+        "id": "crm",
+        "name": "Bàn giao dữ liệu CRM",
+        "people": "Lemo, Abbott, James",
+        "api": ["A173"],
+        "ref": "plan",
+        "goal": "Xác định phạm vi chuyển dữ liệu đã duyệt cho CRM của Abbott.",
+        "steps": [
+            "Thống nhất danh sách trường, mục đích sử dụng, bên nhận và kỳ bàn giao.",
+            "Chọn API hoặc bản xuất, quy ước mã đối chiếu và cách phát hiện trùng khi gửi lại.",
+            "Thử với dữ liệu mẫu, đối chiếu bản nhận và lưu xác nhận của hai bên."
+        ],
+        "checks": [
+            "Bản chuyển chỉ có các trường được duyệt.",
+            "Hai bên xác nhận số dòng và cách xử lý lỗi."
+        ],
+        "block": "",
+        "state": 0,
+        "why": "Chưa tìm thấy bộ chuyển đổi, tác vụ hoặc API bàn giao dữ liệu cho CRM Abbott trong workspace.",
+        "parts": {
+            "lemo": {
+                "state": 7,
+                "area": "Core",
+                "why": "Chưa có luồng chuyển CRM. Cần chốt danh sách trường và hình thức bàn giao.",
+                "missing": [
+                    {
+                        "who": "Lemo",
+                        "what": "Làm API hoặc file xuất dữ liệu cho CRM, kèm đối soát.",
+                        "wait": "Có danh sách trường và cách bàn giao"
+                    }
+                ]
+            },
+            "team": {
+                "state": 7,
+                "area": "CRM · Nghiệp vụ",
+                "why": "Chưa chốt giao thức, đầu mối nhận và kỳ đối soát.",
+                "missing": [
+                    {
+                        "who": "Abbott · CRM",
+                        "what": "Cử đầu mối và chốt trường dữ liệu, cách gửi, lịch gửi.",
+                        "wait": "Abbott xác nhận"
+                    }
+                ]
+            }
+        }
+    }
+]

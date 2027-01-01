@@ -1,0 +1,468 @@
+{
+    "locations": [
+        [
+            "Tra danh mục",
+            "Kiểm tra địa điểm trước khi tạo booth",
+            "Trong <b>Danh mục → Booths</b>, tìm mã booth và đọc cột nơi đặt. Đối chiếu trước với tab <b>Trường học</b> hoặc <b>Cửa hàng</b>.",
+            "Địa điểm cần hoạt động. Booth có mã riêng và chỉ được gắn một nơi.",
+            "booth-list",
+            [289, 394, 1059, 110],
+            "A038 A042 A046"
+        ],
+        [
+            "Mở form tạo",
+            "Khai báo điểm đăng ký",
+            "Bấm <b>Tạo booth mới</b>. Nhập mã, tên, chọn loại địa điểm rồi chọn một trường hoặc shop. Thêm ghi chú vị trí nếu đội booth cần chỉ dẫn.",
+            "ADMIN lưu theo quyền áp dụng trực tiếp. OPERATOR theo dõi yêu cầu đến khi được duyệt.",
+            "booth-form",
+            [466, 288, 446, 286],
+            "A039 A050"
+        ],
+        [
+            "Kiểm tra kết quả",
+            "Kiểm tra booth trước khi bàn giao",
+            "Tra lại đúng mã trong danh mục. Xác minh trạng thái hoạt động và luật ưu đãi còn hiệu lực. Sau đó thử QR của booth trên máy thử.",
+            "Một booth hoạt động vẫn có thể chưa đủ điều kiện cấp voucher. Kiểm tra địa điểm và luật đang áp dụng.",
+            "booth-list",
+            [289, 394, 1059, 110],
+            "A038 A041 A037"
+        ]
+    ],
+    "device": [
+        [
+            "Tra thiết bị",
+            "Đọc mã và vị trí camera",
+            "Vào <b>Danh mục → Thiết bị</b>. Tìm theo mã, xem loại, vị trí và lần hoạt động gần nhất. Đối chiếu Camera 01 với đúng shop.",
+            "Thiết bị dùng ở booth và camera shop có hai loại khác nhau. Chọn đúng loại trước khi tạo.",
+            "device-list",
+            [288, 415, 1059, 102],
+            "A124"
+        ],
+        [
+            "Tạo thiết bị",
+            "Gắn thiết bị vào đúng địa điểm",
+            "Bấm <b>Tạo thiết bị mới</b>. Nhập mã, tên, chọn loại và địa điểm tương ứng. Kiểm tra lại trước khi lưu hoặc gửi duyệt.",
+            "Cấp khóa qua quy trình được phép. Kiểm tra thiết bị mới bằng GET /devices/me trước khi bàn giao.",
+            "device-form",
+            [464, 264, 447, 292],
+            "A125 A054 A129"
+        ],
+        [
+            "Khóa hoặc đổi khóa",
+            "Xử lý thiết bị đổi chủ hoặc bị mất",
+            "Mở menu thao tác trên dòng thiết bị. Khi máy bị mất, xác nhận đúng mã và khóa thiết bị. Khi bàn giao máy mới, kiểm tra quyền đổi khóa và quy trình nhận khóa.",
+            "Kiểm thử thiết bị cũ bị từ chối và khóa mới chỉ nhận diện đúng máy đã cấp.",
+            "device-list",
+            [288, 415, 1059, 102],
+            "A127 A128 A129"
+        ]
+    ],
+    "account": [
+        [
+            "Tra tài khoản",
+            "Kiểm tra tài khoản nội bộ",
+            "Vào <b>Hệ thống → Tài khoản</b> từ menu hoặc tìm nhanh tên màn hình <b>Tài khoản nội bộ</b>. Tra email, vai trò và trạng thái trước khi tạo.",
+            "Tài khoản đang yêu cầu đổi mật khẩu tạm phải đổi trước khi dùng chức năng quản trị.",
+            "accounts",
+            [287, 396, 1062, 103],
+            "A020"
+        ],
+        [
+            "Cấp quyền",
+            "Tạo tài khoản với vai trò phù hợp",
+            "Chọn <b>Tạo tài khoản</b>. Điền thông tin người dùng và chọn quyền theo công việc. Chuyển mật khẩu tạm qua kênh riêng.",
+            "VIEWER xem dữ liệu theo quyền. OPERATOR xử lý tác vụ và gửi duyệt. ADMIN duyệt hoặc áp dụng trực tiếp theo quyền.",
+            "account-form",
+            [465, 454, 448, 219],
+            "A021"
+        ],
+        [
+            "Kết thúc phiên",
+            "Kiểm tra sau khi thay đổi nhân sự",
+            "Tra lại tài khoản và chọn thao tác phù hợp như sửa vai trò, khóa tài khoản hoặc thu hồi phiên. Kiểm tra lại danh sách sau khi thực hiện.",
+            "Tài khoản bị khóa hoặc bị thu hồi phiên phải đăng nhập lại theo điều kiện hiện tại.",
+            "accounts",
+            [287, 396, 1062, 103],
+            "A022 A023 A025"
+        ]
+    ],
+    "approval": [
+        [
+            "Tìm yêu cầu",
+            "Mở hàng chờ duyệt",
+            "Vào <b>Chờ duyệt</b>. Chọn nhóm nghiệp vụ và trạng thái <b>Đang chờ</b> nếu cần. Xác định đúng người gửi và đối tượng được thay đổi.",
+            "Tài khoản Operator chỉ đọc các yêu cầu thuộc mình. ADMIN cần quyền duyệt và đúng người xử lý.",
+            "requests",
+            [288, 333, 1060, 103],
+            "A050"
+        ],
+        [
+            "Đọc trước và sau",
+            "Kiểm tra nội dung thay đổi",
+            "Mở chi tiết yêu cầu của Sữa Mộc An. Đối chiếu giá trị trước, sau và lý do. Chỉ chọn duyệt khi nội dung và đối tượng khớp.",
+            "Nếu kết quả OUTDATED, đọc dữ liệu mới rồi yêu cầu gửi lại. Từ chối cần ghi lý do theo form.",
+            "request-detail",
+            [297, 449, 1037, 112],
+            "A051 A052"
+        ],
+        [
+            "Kiểm tra trạng thái",
+            "Đối chiếu kết quả sau khi duyệt",
+            "Quay lại danh sách và lọc theo trạng thái đã xử lý. Mở lại màn hình nghiệp vụ để kiểm tra dữ liệu thực sự được áp dụng.",
+            "Yêu cầu đã gửi chưa đồng nghĩa đã áp dụng. Dùng mã yêu cầu để đối chiếu khi cần hỗ trợ.",
+            "requests",
+            [288, 333, 1060, 103],
+            "A050 A053"
+        ]
+    ],
+    "customer": [
+        [
+            "Tìm hồ sơ",
+            "Tìm đúng khách trước khi hỗ trợ",
+            "Mở <b>Dữ liệu → Khách hàng</b>. Tìm theo tên hoặc mã hồ sơ. Đối chiếu nguồn, trạng thái QR và voucher trên cùng hàng trước khi mở thao tác.",
+            "Quyền customers.read cho phép đọc danh sách theo phạm vi. Chỉ vai trò được cấp sensitive_data.read xem được số gốc.",
+            "customers",
+            [290, 286, 1050, 113],
+            "A016 A017"
+        ]
+    ],
+    "review": [
+        [
+            "Tìm bài",
+            "Tìm bài cần duyệt",
+            "Vào <b>Dữ liệu → Cộng đồng → Bài viết</b>. Chọn trạng thái chờ duyệt. Kiểm tra chủ đề, tác giả và nội dung trước khi ra quyết định.",
+            "Nếu bài có ảnh hoặc clip, mở đúng tệp kèm theo bằng quyền community_photos.read.",
+            "community-posts",
+            [845, 295, 88, 43],
+            "A061 A062 A064"
+        ],
+        [
+            "Ra quyết định",
+            "Duyệt hoặc từ chối",
+            "Mở thao tác trên đúng bài. Chọn duyệt khi đủ điều kiện hoặc từ chối và nhập lý do cụ thể. Xem kết quả trong tab bài tương ứng.",
+            "Quyết định cần quyền change_requests.approve. Thành viên thấy lý do từ chối trong Bài của tôi.",
+            "community-posts",
+            [1184, 484, 144, 38],
+            "A066 A091"
+        ]
+    ],
+    "gift": [
+        [
+            "Kiểm tra tồn kho",
+            "Tra kho quà và giá điểm",
+            "Mở <b>Cộng đồng → Kho quà</b>. Tìm theo mã. Đọc giá điểm và số lượng còn lại trên cùng dòng.",
+            "Đơn đã ghi vẫn giữ số điểm lúc đổi. Kiểm tra loại quà khi điều chỉnh ưu đãi liên kết.",
+            "community-gifts",
+            [965, 216, 118, 48],
+            "A071 A120"
+        ],
+        [
+            "Cập nhật quà",
+            "Tạo hoặc chỉnh thông tin quà",
+            "Mở nút tạo quà hoặc menu thao tác của món quà. Kiểm tra số lượng và giá điểm trước khi lưu.",
+            "Nếu đang ở vai trò OPERATOR, theo dõi trạng thái yêu cầu và đọc lại tồn kho sau khi áp dụng.",
+            "community-gifts",
+            null,
+            "A072 A073 A050"
+        ]
+    ],
+    "points": [
+        [
+            "Tra mã lon",
+            "Xem mã lon sữa và lượt đã dùng",
+            "Vào <b>Cộng đồng → Mã lon sữa</b>. Tra mã thử <b>QA-SUA-001</b>. Kiểm tra chiến dịch, điểm, ngày hết hạn và số lượt đã dùng.",
+            "Đối chiếu đúng chiến dịch trước khi cấp mã. Người xem dữ liệu bị giới hạn có thể thấy mã đã che.",
+            "community-codes",
+            [1218, 216, 117, 48],
+            "A076 A077"
+        ],
+        [
+            "Kiểm tra sử dụng",
+            "Đối chiếu điểm và xử lý mã lỗi",
+            "Sau khi khách quét, đọc lịch sử điểm và số lượt sử dụng. Nếu phát hiện mã sai, thao tác tắt theo quyền rồi kiểm tra trạng thái.",
+            "Số điểm và lịch sử cần khớp với tài khoản mới quét. Kiểm tra số lượt còn lại trước mỗi ca thử.",
+            "community-codes",
+            null,
+            "A122 A123 A078"
+        ]
+    ],
+    "orders": [
+        [
+            "Tra đơn",
+            "Lọc đơn chờ giao",
+            "Mở <b>Cộng đồng → Đơn đổi quà</b>. Chọn <b>Chờ giao</b>, đọc tên quà, số điểm và thời điểm đổi. Kiểm tra đúng người trước khi xử lý.",
+            "Đơn mới nhất nằm trên cùng. Mở tab Quy trình để xem thêm bước khách đổi quà trên web.",
+            "community-orders",
+            [378, 296, 92, 41],
+            "A074 A123"
+        ],
+        [
+            "Kiểm tra nơi nhận",
+            "Đọc cột Nơi nhận",
+            "Đọc tên, số điện thoại và địa chỉ ở cột <b>Nơi nhận</b>. Nhãn <b>Chưa có địa chỉ</b> nghĩa là khách chưa điền, hãy chờ khách bổ sung. <b>Không cần giao</b> là quà voucher đã vào ví của khách.",
+            "Chỉ ADMIN thấy địa chỉ đầy đủ. OPERATOR và VIEWER thấy tên, phường và tỉnh, còn số nhà và số điện thoại bị che.",
+            "community-orders",
+            [673, 411, 240, 147],
+            "A074 A220"
+        ],
+        [
+            "Chuyển Đang giao",
+            "Khóa địa chỉ trước khi gửi hàng",
+            "Đăng nhập bằng tài khoản OPERATOR. Ở đơn đã có địa chỉ, bấm <b>Cập nhật → Chuyển sang Đang giao</b>. Thao tác áp dụng ngay, không hỏi lại, nên kiểm tra đúng đơn trước khi bấm. Từ lúc này khách không đổi được địa chỉ nữa.",
+            "Không gửi hàng khi đơn còn Chờ giao vì khách vẫn sửa được địa chỉ. ADMIN không tự chuyển bước giao hàng.",
+            "community-order-menu",
+            [1146, 529, 194, 36],
+            "A075"
+        ],
+        [
+            "Ghi nhãn và giao",
+            "Lấy địa chỉ đầy đủ để giao",
+            "Sau khi đơn sang <b>Đang giao</b>, ADMIN bấm <b>Làm mới</b>, đọc lại địa chỉ và ghi nhãn. Khi khách nhận được quà, OPERATOR chọn <b>Chuyển sang Đã giao</b>.",
+            "Địa chỉ sai sau khi đã khóa thì liên hệ khách trước khi gửi. Đơn đã giao là trạng thái cuối.",
+            "community-orders",
+            [673, 558, 240, 82],
+            "A074 A075"
+        ],
+        [
+            "Hủy đơn",
+            "Hủy đơn khi không giao được",
+            "Mở <b>Cập nhật</b> trên đúng đơn. OPERATOR chọn <b>Gửi yêu cầu hủy đơn</b> và chờ duyệt. ADMIN chọn <b>Hủy đơn</b> để áp dụng ngay.",
+            "Sau khi hủy có hiệu lực, kiểm tra điểm và tồn kho đã hoàn. Yêu cầu đang chờ duyệt thì chưa hoàn điểm.",
+            "community-order-menu",
+            [1146, 609, 194, 36],
+            "A075 A050"
+        ]
+    ],
+    "milk": [
+        [
+            "Chọn bài",
+            "Chọn bài chờ duyệt",
+            "Vào <b>Dữ liệu → Duyệt ảnh</b>. Giữ bộ lọc <b>Chờ duyệt</b>. Mỗi thẻ có ảnh, tên thành viên và nội dung bài. Có thể tìm theo tên tác giả.",
+            "Xem được trang này cần quyền community_photos.read. Người không có quyền duyệt chỉ xem, không thấy nút Duyệt và Từ chối.",
+            "milk-list",
+            [305, 263, 83, 30],
+            "A061 A062"
+        ],
+        [
+            "Xem ảnh lớn",
+            "Mở ảnh và ra quyết định",
+            "Bấm vào ảnh để xem bản lớn. Kiểm tra đúng là bé đang uống sữa, rồi chọn <b>Duyệt</b> hoặc <b>Từ chối</b>.",
+            "Ảnh có dấu chìm email người xem và mỗi lần mở đều được ghi vào nhật ký. Bài có clip thì xem clip ngay trong khung này.",
+            "milk-photo",
+            [692, 766, 351, 36],
+            "A062 A063 A064"
+        ],
+        [
+            "Xác nhận",
+            "Đọc cảnh báo rồi xác nhận",
+            "Đọc kỹ phần giải thích trước khi bấm <b>Xác nhận duyệt</b>. Khách Acquisition chưa có voucher sẽ được cấp ngay một voucher tiền thật, bài đang chờ cũng lên bảng tin.",
+            "Bỏ duyệt sau đó không thu hồi voucher đã cấp. Muốn thu hồi phải làm riêng ở trang Đăng ký & Voucher.",
+            "milk-confirm",
+            [468, 262, 440, 386],
+            "A067"
+        ]
+    ],
+    "content": [
+        [
+            "Chọn loại",
+            "Chọn loại nội dung",
+            "Vào <b>Dữ liệu → Cộng đồng → Nội dung</b>. Chọn một trong bảy loại: Chủ đề, Khảo sát, Video, Ưu đãi, Cửa hàng, Livestream hoặc Hạng. Lọc theo <b>Đang bật</b> hoặc <b>Đã tắt</b> khi danh sách dài.",
+            "Loại đang xem nằm trên địa chỉ trang, có thể gửi link cho đồng nghiệp mở đúng chỗ.",
+            "content-list",
+            [303, 282, 507, 30],
+            "A194 A197 A200 A203 A206 A209 A212"
+        ],
+        [
+            "Tạo mới",
+            "Điền form và gửi",
+            "Bấm nút thêm ở góc phải, ví dụ <b>Thêm chủ đề</b>. Điền các ô có dấu sao rồi bấm <b>Gửi duyệt</b>.",
+            "ADMIN lưu là áp dụng ngay. OPERATOR gửi yêu cầu và phải chờ ADMIN duyệt, ảnh minh họa đang ở vai trò OPERATOR.",
+            "content-form",
+            [448, 194, 480, 522],
+            "A195 A198 A201 A204 A207 A210 A213"
+        ],
+        [
+            "Sửa hoặc tắt",
+            "Sửa hoặc tắt mục đang dùng",
+            "Bấm dấu ba chấm ở cuối dòng. Chọn <b>Sửa</b> để đổi nội dung hoặc <b>Tắt</b> khi ngừng dùng. Sau đó mở web Cộng đồng để kiểm tra.",
+            "Mục đã tắt không hiện cho thành viên và có thể bật lại. Không có thao tác xóa hẳn.",
+            "content-menu",
+            [1122, 638, 208, 86],
+            "A196 A199 A202 A205 A208 A211 A214"
+        ]
+    ],
+    "policy": [
+        [
+            "Tra luật",
+            "Xem luật đang áp dụng",
+            "Vào <b>Danh mục → Luật ưu đãi</b>. Tìm booth rồi đọc mức giảm, hạn dùng và ngày bắt đầu. Ở ảnh mẫu, Booth Hoa Sen đang dùng phiên bản v2-2026-12 với 50.000 đồng, hạn 30 ngày.",
+            "Mỗi booth chỉ có một phiên bản đang áp dụng. Phiên bản cũ vẫn giữ lại để đối chiếu voucher đã cấp.",
+            "policy-list",
+            [289, 578, 1057, 61],
+            "A153"
+        ],
+        [
+            "Tạo phiên bản",
+            "Nhập mức giảm và hạn dùng",
+            "Bấm <b>Tạo luật mới</b>. Chọn booth, đặt mã phiên bản, mức ưu đãi, hạn dùng và ngày hiệu lực. Kiểm tra lại rồi bấm <b>Gửi duyệt</b>.",
+            "Nếu để Áp dụng ngay là Có, phiên bản đang chạy của booth đó sẽ tự ngừng sau khi được duyệt.",
+            "policy-form",
+            [819, 720, 94, 38],
+            "A154"
+        ],
+        [
+            "Đổi trạng thái",
+            "Ngừng hoặc áp dụng lại",
+            "Tìm đúng phiên bản và bấm <b>Ngừng</b> hoặc <b>Áp dụng</b> ở cuối dòng. Sau khi đổi, cấp thử bằng hồ sơ QA để chắc số tiền đúng.",
+            "Voucher đã cấp giữ nguyên số tiền và hạn dùng. Thay đổi của OPERATOR phải chờ ADMIN duyệt.",
+            "policy-list",
+            [1254, 594, 76, 30],
+            "A155"
+        ]
+    ],
+    "nu-rule": [
+        [
+            "Tra luật",
+            "Đọc điều kiện đang áp dụng",
+            "Vào <b>Danh mục → Luật NU</b>. Dòng đầu cho biết khách cần bao nhiêu tương tác và những loại nào được tính. Ba ô bên dưới là các điều kiện còn lại.",
+            "Khách phải đạt đủ cả bốn điều kiện thì shop mời mới được tính một NU.",
+            "nu-current",
+            [305, 247, 1025, 82],
+            "A148"
+        ],
+        [
+            "Đổi số",
+            "Đổi số tương tác cần có",
+            "Bấm <b>Đổi số</b>, nhập số mới từ 1 đến 100 và ghi lý do. Bấm <b>Gửi duyệt</b>.",
+            "Số mới chỉ áp dụng cho lượt quét sau khi được duyệt. NU đã ghi trước đó không đổi.",
+            "nu-form",
+            [468, 256, 440, 398],
+            "A149"
+        ],
+        [
+            "Kiểm tra lại",
+            "Đối chiếu phiên bản",
+            "Xem bảng bên dưới: phiên bản mới ở trạng thái <b>Đang áp dụng</b>, phiên bản cũ chuyển sang <b>Đã thay</b>. Cột số NU cho biết mỗi phiên bản đã ghi bao nhiêu khách.",
+            "Thử một khách vừa đủ và một khách thiếu một tương tác, rồi đối chiếu trong Hậu kiểm → Khách mới.",
+            "nu-current",
+            [289, 517, 1057, 50],
+            "A148 A152"
+        ]
+    ],
+    "auth": [
+        [
+            "Đăng nhập",
+            "Đăng nhập tài khoản nội bộ",
+            "Nhập email và mật khẩu được cấp rồi bấm <b>Đăng nhập</b>. Tài khoản mới hoặc vừa được cấp lại mật khẩu sẽ phải đổi mật khẩu tạm trước khi dùng.",
+            "Quên mật khẩu thì liên hệ Quản trị viên để cấp lại. Trang đăng nhập không có chức năng tự lấy lại mật khẩu.",
+            "auth-login",
+            [490, 348, 396, 232],
+            "A009 A012"
+        ],
+        [
+            "Đổi mật khẩu",
+            "Đặt mật khẩu mới",
+            "Bấm tên của bạn ở góc phải, chọn <b>Đổi mật khẩu</b>. Mật khẩu mới phải đạt đủ các điều kiện trong khung xanh.",
+            "Sau khi đổi, các thiết bị khác đang đăng nhập tài khoản này sẽ tự đăng xuất.",
+            "auth-password",
+            [468, 179, 440, 552],
+            "A013 A010"
+        ],
+        [
+            "Đăng xuất",
+            "Kết thúc phiên làm việc",
+            "Bấm tên của bạn ở góc phải rồi chọn <b>Đăng xuất</b>, nhất là khi dùng máy chung.",
+            "Không vào được vì tài khoản bị khóa thì nhờ ADMIN kiểm tra ở trang Tài khoản.",
+            "auth-menu",
+            [1057, 363, 266, 54],
+            "A011"
+        ]
+    ],
+    "sessions": [
+        [
+            "Tra phiên",
+            "Tìm phiên chụp",
+            "Vào <b>Dữ liệu → Phiên booth</b>. Lọc theo khách mới, khách cũ hoặc chưa có kết quả. Cột <b>Cảnh báo</b> và <b>Khách cũ liên quan</b> cho biết phiên nào cần xem thêm.",
+            "Phiên Bỏ dở hoặc Phải chụp lại không tạo hồ sơ khách. Bấm Chi tiết để đọc lý do.",
+            "session-list",
+            [289, 493, 1057, 70],
+            "A027"
+        ],
+        [
+            "So ảnh",
+            "Mở cảnh báo và so hai ảnh",
+            "Vào <b>Dữ liệu → Cảnh báo booth</b>, bấm <b>Chi tiết</b>. Bên trái là ảnh của phiên này, bên phải là ảnh khách cũ. Đọc độ giống và phần giải thích màu vàng.",
+            "Chỉ ADMIN mở được ảnh và mỗi lần mở đều được ghi nhật ký. Trùng điện thoại chỉ là cảnh báo, khách vẫn có voucher.",
+            "session-compare",
+            [509, 113, 424, 256],
+            "A027 A028"
+        ],
+        [
+            "Kết luận",
+            "Đánh dấu kết quả",
+            "Chọn <b>Bình thường</b> hoặc <b>Nghi gian lận</b>, ghi chú lý do rồi bấm <b>Lưu đánh dấu</b>. Phiên sẽ rời khỏi danh sách chưa xem.",
+            "Đánh dấu không thu hồi voucher của khách.",
+            "session-review",
+            [950, 317, 388, 268],
+            "A029 A026"
+        ]
+    ],
+    "monitor": [
+        [
+            "Dịch vụ",
+            "Xem tình trạng dịch vụ",
+            "Vào <b>Vận hành → Giám sát</b>. Mỗi ô là một dịch vụ kèm trạng thái và thời gian phản hồi. Bật <b>Tự làm mới</b> khi cần theo dõi liên tục.",
+            "Nhìn mốc Kiểm tra thành công lần cuối ở cuối trang để biết số liệu còn mới hay không.",
+            "monitor-health",
+            [288, 198, 1059, 383],
+            "A146 A131 A132"
+        ],
+        [
+            "Đọc lỗi",
+            "Phân biệt chưa cấu hình và mất kết nối",
+            "<b>Chưa cấu hình</b> nghĩa là môi trường này chưa khai báo địa chỉ dịch vụ, như Face và Qdrant trong ảnh. Dịch vụ đã khai báo mà không trả lời sẽ hiện trạng thái lỗi riêng.",
+            "Nếu trang báo đang hiển thị kết quả kiểm tra trước, hãy làm mới thành công rồi mới kết luận.",
+            "monitor-health",
+            [288, 398, 706, 184],
+            "A146"
+        ],
+        [
+            "Job thử",
+            "Gửi job thử vào hàng đợi",
+            "Bấm <b>Gửi job thử (core.ping)</b> rồi bấm <b>Làm mới</b>. Ô <b>Hoàn tất</b> tăng lên nghĩa là worker đang chạy.",
+            "Job nằm mãi ở Đang chờ thì kiểm tra worker. Job lỗi hiện ở cuối khung, mở ra để lấy mã truy vết.",
+            "monitor-health",
+            [1142, 628, 180, 36],
+            "A147 A146"
+        ]
+    ],
+    "risk": [
+        [
+            "Chọn shop",
+            "Tìm shop nên xem trước",
+            "Vào <b>Hậu kiểm → Shop cần kiểm tra</b>. Chọn kỳ rồi bấm tên cột để xếp shop theo tỷ lệ từ chối, voucher đã dùng hoặc sai mặt.",
+            "Shop dưới 20 lượt quét hiện Chưa đủ dữ liệu. Số cao chỉ gợi ý nơi nên xem trước, chưa phải kết luận shop làm sai.",
+            "risk-shops",
+            [289, 454, 1057, 49],
+            "A151 A152"
+        ],
+        [
+            "Xem lượt quét",
+            "Đọc từng lượt cần xem lại",
+            "Bấm tên shop và chọn dấu hiệu, ví dụ <b>Sai khuôn mặt</b>. Kéo xuống bảng <b>Lượt cần xem lại</b> để đọc thời điểm, kết quả quét và độ giống.",
+            "Khách quay lại đã được ghi NU không tính là lượt xấu. Những lần quay lại sau đó vẫn hiện Voucher đã dùng.",
+            "risk-scans",
+            [289, 555, 1057, 70],
+            "A151"
+        ],
+        [
+            "So ảnh",
+            "So ảnh tại shop với ảnh ở booth",
+            "Bấm dấu ba chấm ở cuối dòng, chọn <b>Xem ảnh</b>. Dùng mũi tên góc trên để chuyển lượt. Ghi lại người phụ trách và kết luận ngoài hệ thống.",
+            "Cần quyền sensitive_data.read và mỗi lần mở ảnh đều được ghi nhật ký. Lượt bị từ chối thường chỉ có ảnh tại shop.",
+            "risk-photo",
+            [509, 113, 828, 407],
+            "A216 A028 A026"
+        ]
+    ]
+}

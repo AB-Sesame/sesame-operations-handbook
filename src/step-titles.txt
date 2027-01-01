@@ -1,0 +1,45 @@
+zalo | Mở đúng màn hình | Đổi phiên Zalo | Xác minh số điện thoại
+photo | Mở phiên chụp | Hoàn tất và hiện QR | Theo dõi kết quả
+photo-otp | Xác minh OTP | Xét điều kiện nhận | Mở ảnh và ví
+register | Phân biệt hai loại QR | Hướng dẫn khách nhận ảnh | Đối chiếu hồ sơ cũ
+face | Mở thử thách | Gửi gói ảnh | Theo dõi kết quả Face
+reopen | Tra nguồn hồ sơ | Xác minh lại | Hiển thị QR và ưu đãi
+invite | Cấp mã theo shop | Mở Mini App | Xác định luồng khách
+acquisition | Xác nhận điều khoản | Chụp và gửi ảnh | Chốt đăng ký
+scan | Gửi lượt quét | Áp dụng chế độ Face | Đọc quyết định
+redeem | Kiểm tra điều kiện | Ghi nhận đổi | Đối chiếu biên nhận
+return | Đối chiếu các điều kiện NU | Kiểm tra Face | Đối chiếu shop mời
+sku | Chốt danh mục SKU | Thiết kế dữ liệu hóa đơn | Nghiệm thu với hóa đơn mẫu
+join | Tạo tài khoản từ ảnh booth | Đăng ký qua mã mời | Đối chiếu hồ sơ
+profile | Mở hồ sơ | Cập nhật ảnh đại diện | Kiểm tra thông báo
+publish | Soạn nội dung | Tải tệp | Gửi bài chờ duyệt
+feed | Mở bảng tin | Tương tác | Đồng bộ sự kiện
+review | Tìm bài chờ duyệt | Duyệt hoặc từ chối | Xử lý báo cáo
+milk | Chọn minh chứng | Gửi quyết định | Đối chiếu quyền lợi
+activity | Check-in | Làm khảo sát | Đăng ký sự kiện
+learn | Bắt đầu lượt xem | Ghi nhận hoàn thành | Nộp đáp án
+content | Chọn loại nội dung | Tạo hoặc sửa | Kiểm tra trên web
+studio | Xin đồng ý dùng ảnh | Chọn cách trang trí | Lưu ảnh
+points | Chuẩn bị mã sản phẩm | Quét mã và đọc điểm | Đối chiếu số dư
+wallet | Chọn quyền lợi | Nhận ưu đãi | Theo dõi sử dụng
+gift | Tra danh mục và tồn kho | Cập nhật quà | Đối chiếu danh mục
+orders | Đổi quà và gửi nơi nhận | Tra đơn và nơi nhận | Giao hàng hoặc hủy
+policy | Tra phiên bản hiện tại | Cấu hình thời hạn | Cấp thử
+nu-rule | Tra luật đang áp dụng | Tạo phiên bản mới | Kiểm tra sát ngưỡng
+urbox | Chốt phạm vi | Chốt hợp đồng | Thiết kế đối soát
+auth | Đăng nhập và đổi mật khẩu tạm | Làm mới phiên | Đăng xuất
+account | Kiểm tra danh sách | Cấp tài khoản | Quản lý phiên và vai trò
+approval | Tìm yêu cầu | Kiểm tra và quyết định | Đọc kết quả
+locations | Tra địa điểm | Gắn nơi đặt booth | Đối chiếu sau khi lưu
+device | Tra mã thiết bị | Xác nhận khóa | Đổi hoặc khóa thiết bị
+customer | Tìm hồ sơ | Xử lý QR và voucher | Đối chiếu lịch sử
+sessions | Tra phiên | Xem cảnh báo | Ghi nhận kết luận
+activation | Chọn kỳ và booth | Đọc tử số, mẫu số | Xác nhận tỷ lệ
+reconcile | Chọn kỳ và shop | Đọc biên nhận | Đối chiếu tổng số
+reportnu | Chọn kỳ ghi nhận | So shop mời và shop phục vụ | Kiểm tra trùng
+monitor | Xem tình trạng dịch vụ | Đọc lỗi và thời điểm | Theo dõi job thử
+audit | Chọn kỳ và nhóm | Tìm tác nhân | Đối chiếu sự kiện
+privacy | Kiểm kê kho ảnh | Kiểm tra thời hạn | Xác nhận quyền sử dụng
+launch | Xác minh môi trường | Diễn tập khôi phục | Thử tải
+risk | Chọn kỳ dữ liệu | Kiểm tra tỷ lệ | Bàn giao bằng chứng
+crm | Chốt trường dữ liệu | Chọn cách bàn giao | Kiểm tra bản nhận
