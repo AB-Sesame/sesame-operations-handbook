@@ -114,19 +114,12 @@
         ],
         "block": "",
         "state": 1,
-        "why": "Mã OTP chuyển sang hiện trên máy booth, không cần SMS hoặc ZNS nữa. Core và Admin đã code xong và qua test nhưng chưa lên main. Mini App và web chưa sửa theo luồng mới.",
+        "why": "Mã OTP hiện trên máy booth, không cần SMS hoặc ZNS nữa. Core, Admin và Infra đã lên main. Mini App và web chưa sửa theo luồng mới nên khi đưa lên máy chủ phải lên cùng lúc.",
         "parts": {
             "lemo": {
-                "state": 1,
+                "state": 6,
                 "area": "Core · Infra · Admin",
-                "why": "Đã code xong và qua test: OTP hiện trên máy booth, khách cũ đăng nhập rồi nhận ảnh, ADMIN cấp lại mật khẩu và mở ví cũ sau khi xác minh. Bản này chưa lên main.",
-                "missing": [
-                    {
-                        "who": "Lemo",
-                        "what": "Đưa bản OTP mới của Core, Admin và Infra lên main.",
-                        "wait": "Chờ Mini App và web sẵn sàng để lên cùng lúc"
-                    }
-                ]
+                "why": "Đã lên main và qua test: OTP hiện trên máy booth, khách cũ đăng nhập rồi nhận ảnh, ADMIN cấp lại mật khẩu và mở ví cũ sau khi xác minh. Khi đưa lên máy chủ phải lên cùng Mini App và web vì API đăng nhập bằng OTP đã gỡ."
             },
             "team": {
                 "state": 1,
@@ -602,12 +595,12 @@
         ],
         "block": "",
         "state": 1,
-        "why": "Khách đăng nhập web bằng số điện thoại và mật khẩu, OTP chỉ dùng lần đầu ở booth. Web còn nhánh đăng nhập OTP mà Core bản mới đã gỡ. Đường mã mời còn thiếu Mini App gọi API cấp mã.",
+        "why": "Khách đăng nhập web bằng số điện thoại và mật khẩu, OTP chỉ dùng lần đầu ở booth. Web còn nhánh đăng nhập OTP mà Core đã gỡ. Đường mã mời còn thiếu Mini App gọi API cấp mã.",
         "parts": {
             "lemo": {
                 "state": 6,
                 "area": "Core",
-                "why": "Đã có đăng nhập bằng mật khẩu, chuyển phiên từ Mini App, cấp và đổi mã mời, đăng xuất và đọc hồ sơ. Đổi mật khẩu và cấp lại khi quên đã code xong, lên main cùng bản OTP mới."
+                "why": "Đã có đăng nhập bằng mật khẩu, chuyển phiên từ Mini App, cấp và đổi mã mời, đăng xuất và đọc hồ sơ. Khách đổi được mật khẩu, ADMIN cấp lại khi khách quên."
             },
             "team": {
                 "state": 1,
@@ -780,7 +773,7 @@
         ],
         "block": "",
         "state": 6,
-        "why": "Core và Admin đã duyệt bài, xử lý báo cáo, quản lý hiển thị và khóa, mở khóa thành viên. Khóa giữ tới khi được mở, Operator gửi và ADMIN duyệt. Phần che số điện thoại trong lý do khóa đã qua test, chờ lên main cùng bản OTP mới.",
+        "why": "Core và Admin đã duyệt bài, xử lý báo cáo, quản lý hiển thị và khóa, mở khóa thành viên. Khóa giữ tới khi được mở, Operator gửi và ADMIN duyệt. Số điện thoại trong lý do khóa được che với người không có quyền xem số đầy đủ.",
         "parts": {
             "lemo": {
                 "state": 6,

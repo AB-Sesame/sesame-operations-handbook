@@ -348,7 +348,7 @@
         "system": "Sesame Core",
         "title": "Theo dõi phiên chụp",
         "perm": "",
-        "why": "Core trả trạng thái, lý do chụp lại và kết quả khách mới hay khách cũ. Bản mới thêm otp gồm mã, ba số cuối và hạn, chờ lên main. Mini App hỏi mỗi 2 giây và hiện đúng kết quả, chưa hiện otp.",
+        "why": "Core trả trạng thái, lý do chụp lại và kết quả khách mới hay khách cũ. Phản hồi có otp gồm mã, ba số cuối và hạn. Mini App hỏi mỗi 2 giây và hiện đúng kết quả, chưa hiện otp.",
         "state": 1
     },
     {
@@ -1943,7 +1943,7 @@
         "system": "Sesame Core",
         "title": "Yêu cầu mã OTP để nhận ảnh",
         "perm": "",
-        "why": "Core tạo mã 5 phút cho số chưa có tài khoản và hiện trên máy booth, mỗi phút một mã, mỗi giờ năm mã. Số đã có tài khoản nhận phoneExists true và không có mã. Chờ lên main. Web và Mini App đã gọi theo cách cũ, cần chuyển sang đăng nhập khi phoneExists true.",
+        "why": "Core tạo mã 5 phút cho số chưa có tài khoản và hiện trên máy booth, mỗi phút một mã, mỗi giờ năm mã. Số đã có tài khoản nhận phoneExists true và không có mã. Web và Mini App đã gọi theo cách cũ, cần chuyển sang đăng nhập khi phoneExists true.",
         "state": 1
     },
     {
@@ -1954,7 +1954,7 @@
         "system": "Sesame Core",
         "title": "Nhập OTP nhận tài khoản, ảnh và voucher",
         "perm": "",
-        "why": "Core tạo tài khoản, gắn ảnh và xét voucher trong một lần. Bản mới bắt buộc mật khẩu, sai 5 lần thì khóa 15 phút. Chờ lên main. Web và Mini App đã gọi, nhưng mật khẩu còn để tùy chọn. Mini App gửi thêm zaloDeviceId.",
+        "why": "Core tạo tài khoản, gắn ảnh và xét voucher trong một lần. Mật khẩu là bắt buộc, nhập sai mã 5 lần thì khóa 15 phút. Web và Mini App đã gọi, nhưng còn để mật khẩu tùy chọn. Mini App gửi thêm zaloDeviceId.",
         "state": 1
     },
     {
@@ -2317,8 +2317,8 @@
         "system": "Sesame Core",
         "title": "Nhận ảnh khi đã có tài khoản",
         "perm": "",
-        "why": "Khách đã đăng nhập gửi claimCode để nhận ảnh vào tài khoản. Chờ lên main cùng bản OTP mới. Mini App và web chưa gọi.",
-        "state": 1
+        "why": "Khách đã đăng nhập gửi claimCode để nhận ảnh vào tài khoản. Mini App và web chưa gọi.",
+        "state": 6
     },
     {
         "id": "A222",
@@ -2328,8 +2328,8 @@
         "system": "Sesame Core",
         "title": "Đổi mật khẩu tài khoản web",
         "perm": "",
-        "why": "Đổi mật khẩu bằng mật khẩu hiện tại hoặc mật khẩu tạm, đăng xuất mọi máy và nhận phiên mới. Chờ lên main cùng bản OTP mới. Web chưa gọi.",
-        "state": 1
+        "why": "Đổi mật khẩu bằng mật khẩu hiện tại hoặc mật khẩu tạm, đăng xuất mọi máy và nhận phiên mới. Web chưa gọi.",
+        "state": 6
     },
     {
         "id": "A223",
@@ -2339,8 +2339,8 @@
         "system": "Sesame Core",
         "title": "Cấp mật khẩu tạm cho khách quên mật khẩu",
         "perm": "sensitive_data.read",
-        "why": "ADMIN nhập lý do và mật khẩu của chính mình. Core trả mật khẩu tạm một lần, hạn 24 giờ, và đăng xuất khách khỏi mọi máy. Admin đã nối. Chờ lên main cùng bản OTP mới.",
-        "state": 1
+        "why": "ADMIN nhập lý do và mật khẩu của chính mình. Core trả mật khẩu tạm một lần, hạn 24 giờ, và đăng xuất khách khỏi mọi máy. Admin đã nối.",
+        "state": 8
     },
     {
         "id": "A224",
@@ -2350,8 +2350,8 @@
         "system": "Sesame Core",
         "title": "Mở ví voucher cũ sau khi xác minh khách",
         "perm": "sensitive_data.read",
-        "why": "ADMIN xác minh khách rồi mở ví voucher cũ của số đó. Không có ví chờ mở thì trả 409. Admin đã nối. Chờ lên main cùng bản OTP mới.",
-        "state": 1
+        "why": "ADMIN xác minh khách rồi mở ví voucher cũ của số đó. Không có ví chờ mở thì trả 409. Admin đã nối.",
+        "state": 8
     },
     {
         "id": "A225",
