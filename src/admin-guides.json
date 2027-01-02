@@ -444,7 +444,7 @@
             "Shop dưới 20 lượt quét hiện Chưa đủ dữ liệu. Số cao chỉ gợi ý nơi nên xem trước, chưa phải kết luận shop làm sai.",
             "risk-shops",
             [289, 454, 1057, 49],
-            "A151 A152"
+            "A225"
         ],
         [
             "Xem lượt quét",
@@ -453,7 +453,7 @@
             "Khách quay lại đã được ghi NU không tính là lượt xấu. Những lần quay lại sau đó vẫn hiện Voucher đã dùng.",
             "risk-scans",
             [289, 555, 1057, 70],
-            "A151"
+            "A225"
         ],
         [
             "So ảnh",

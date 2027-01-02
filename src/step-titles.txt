@@ -1,6 +1,6 @@
 zalo | Mở đúng màn hình | Đổi phiên Zalo | Xác minh số điện thoại
 photo | Mở phiên chụp | Hoàn tất và hiện QR | Theo dõi kết quả
-photo-otp | Xác minh OTP | Xét điều kiện nhận | Mở ảnh và ví
+photo-otp | Xác minh lần đầu bằng OTP | Nhận ảnh khi đã có tài khoản | Mở ảnh và ví
 register | Phân biệt hai loại QR | Hướng dẫn khách nhận ảnh | Đối chiếu hồ sơ cũ
 face | Mở thử thách | Gửi gói ảnh | Theo dõi kết quả Face
 reopen | Tra nguồn hồ sơ | Xác minh lại | Hiển thị QR và ưu đãi
@@ -41,5 +41,5 @@ monitor | Xem tình trạng dịch vụ | Đọc lỗi và thời điểm | Theo
 audit | Chọn kỳ và nhóm | Tìm tác nhân | Đối chiếu sự kiện
 privacy | Kiểm kê kho ảnh | Kiểm tra thời hạn | Xác nhận quyền sử dụng
 launch | Xác minh môi trường | Diễn tập khôi phục | Thử tải
-risk | Chọn kỳ dữ liệu | Kiểm tra tỷ lệ | Bàn giao bằng chứng
+risk | Chọn shop | Xem lượt quét | So ảnh
 crm | Chốt trường dữ liệu | Chọn cách bàn giao | Kiểm tra bản nhận

@@ -83,6 +83,8 @@
         "name": "Nhận ảnh và voucher bằng OTP",
         "people": "Lemo, Tín, Hùng",
         "api": [
+            "A035",
+            "A106",
             "A182",
             "A183",
             "A184",
@@ -95,43 +97,58 @@
             "A175",
             "A176",
             "A192",
-            "A193"
+            "A193",
+            "A221",
+            "A224"
         ],
         "ref": "photo",
         "goal": "Khách quét QR ở máy booth, nhận ảnh và voucher bằng số điện thoại trong Mini App hoặc trên web, rồi vào web không phải đăng nhập lại.",
         "steps": [
-            "Khách quét QR, nhập số điện thoại và mã OTP 6 số. Số mới thì điền thêm tên và đồng ý điều khoản, không cần mật khẩu.",
-            "Core xét hồ sơ đã có và kết quả cặp mặt. Người không đủ điều kiện voucher vẫn có thể nhận đúng ảnh và tài khoản.",
-            "Sau khi xác minh OTP thành công, mở ảnh và quyền lợi trong ví. Dùng mã chuyển phiên để sang web. Trong môi trường thử chỉ dùng xem trước OTP theo quyền."
+            "Khách quét QR và nhập số điện thoại. Nếu chưa có tài khoản, OTP hiện trên máy booth để nhân viên đọc. Khách nhập mã, tên, mật khẩu và đồng ý điều khoản.",
+            "Nếu đã có tài khoản, khách đăng nhập bằng mật khẩu rồi nhận ảnh. Core xét kết quả cặp mặt và điều kiện voucher. Số đã là khách từ trước nhưng chưa có tài khoản vẫn nhận ảnh, voucher cũ chờ ADMIN xác minh rồi mở.",
+            "Khách mở ảnh và quyền lợi trong ví. Mini App có thể dùng mã chuyển phiên để mở web Cộng đồng."
         ],
         "checks": [
-            "Một ảnh hoặc một số điện thoại không nhận voucher hai lần, kể cả khi gửi cùng lúc.",
+            "Số đã có tài khoản không nhận OTP. Khách đăng nhập rồi gửi mã QR của ảnh để nhận ảnh. Ví cũ của số đã là khách vẫn trống cho tới khi ADMIN mở.",
             "Chỉ một mặt trùng, không phân định được, Face lỗi hoặc trùng điện thoại Zalo thì vẫn có voucher kèm cảnh báo cho Admin."
         ],
-        "block": "Cần nhà cung cấp SMS hoặc ZNS để gửi OTP. Production không cho Admin xem mã nên chưa có dịch vụ gửi tin thì chưa mở cho khách được.",
+        "block": "",
         "state": 1,
-        "why": "Đã có luồng nhận ảnh, cấp voucher theo điều kiện và chuyển phiên sang web. Production còn cần dịch vụ gửi OTP.",
+        "why": "Mã OTP chuyển sang hiện trên máy booth, không cần SMS hoặc ZNS nữa. Core và Admin đã code xong và qua test nhưng chưa lên main. Mini App và web chưa sửa theo luồng mới.",
         "parts": {
             "lemo": {
                 "state": 1,
                 "area": "Core · Infra · Admin",
-                "why": "Đã có OTP, xét voucher, ví, ảnh cá nhân, chuyển phiên từ Mini App sang web, cảnh báo trùng điện thoại và tab Mã OTP cho Admin. Còn thiếu dịch vụ gửi OTP qua SMS hoặc ZNS.",
+                "why": "Đã code xong và qua test: OTP hiện trên máy booth, khách cũ đăng nhập rồi nhận ảnh, ADMIN cấp lại mật khẩu và mở ví cũ sau khi xác minh. Bản này chưa lên main.",
                 "missing": [
                     {
                         "who": "Lemo",
-                        "what": "Nối dịch vụ gửi OTP qua SMS hoặc ZNS vào Core. Thiếu phần này thì production báo OTP_DELIVERY_UNAVAILABLE và khách không nhận được ảnh.",
-                        "wait": "Lead chọn nhà cung cấp và cấp tài khoản"
+                        "what": "Đưa bản OTP mới của Core, Admin và Infra lên main.",
+                        "wait": "Chờ Mini App và web sẵn sàng để lên cùng lúc"
                     }
                 ]
             },
             "team": {
-                "state": 6,
+                "state": 1,
                 "area": "Mini App · Web",
-                "why": "Mini App đã có luồng nhận ảnh bằng OTP và mở web bằng mã chuyển phiên. Web đã có cùng luồng và trang /sso. Chưa thử trên điện thoại thật trong Zalo.",
+                "why": "Hai giao diện đã có luồng nhận ảnh theo cách cũ. Cần sửa theo hợp đồng Core mới và thử trên máy booth cùng điện thoại thật.",
                 "missing": [
                     {
                         "who": "Tín",
-                        "what": "Thử cả luồng trên điện thoại thật: quét QR trong Zalo, nhập OTP, rồi bấm sang web."
+                        "what": "Máy booth hiện mã OTP và ba số cuối lấy từ trường otp của GET /booth-photo-sessions/:sessionId."
+                    },
+                    {
+                        "who": "Tín",
+                        "what": "Khách mới bắt buộc đặt mật khẩu. Số đã có tài khoản thì đăng nhập rồi gọi POST /community/me/photos/claim."
+                    },
+                    {
+                        "who": "Tín",
+                        "what": "Nhắc khách liên hệ Abbott để mở voucher cũ khi nhận isNewAccount true kèm PHONE_ALREADY_REGISTERED."
+                    },
+                    {
+                        "who": "Tín",
+                        "what": "Thử trên máy booth và điện thoại thật: khách mới, khách cũ và chuyển phiên từ Mini App sang web.",
+                        "wait": "Core lên môi trường thử"
                     }
                 ]
             }
@@ -356,18 +373,11 @@
             "lemo": {
                 "state": 6,
                 "area": "Core · Infra",
-                "why": "Đã triển khai nhóm shop-registrations, từ điều khoản tới chốt đăng ký và cấp QR. Chỉ còn điền cấu hình sau khi chốt số liệu.",
-                "missing": [
-                    {
-                        "who": "Lemo",
-                        "what": "Điền cấu hình rồi bật SHOP_ACQUISITION_ENABLED trên máy chủ.",
-                        "wait": "Có số liệu voucher và điều khoản"
-                    }
-                ]
+                "why": "Đã hoàn thành API shop-registrations, từ điều khoản tới chốt đăng ký và cấp QR."
             },
             "team": {
                 "state": 0,
-                "area": "Mini App · Nghiệp vụ",
+                "area": "Mini App · Nghiệp vụ · Vận hành",
                 "why": "Mini App chưa gọi API nào trong nhóm shop-registrations. Có thể dùng lại màn quét 5 tư thế đang có.",
                 "missing": [
                     {
@@ -382,6 +392,11 @@
                         "who": "Anh Sơn · James",
                         "what": "Chốt phiên bản và link điều khoản, số tiền và số ngày hiệu lực của voucher.",
                         "wait": "Anh Sơn và James chốt số liệu"
+                    },
+                    {
+                        "who": "Chưa giao",
+                        "what": "Điền cấu hình rồi bật SHOP_ACQUISITION_ENABLED trên máy chủ.",
+                        "wait": "Có số liệu voucher và điều khoản"
                     }
                 ]
             }
@@ -569,15 +584,15 @@
             "A106",
             "A108",
             "A107",
-            "A190",
-            "A191",
             "A192",
-            "A193"
+            "A193",
+            "A222",
+            "A223"
         ],
         "ref": "invite",
         "goal": "Khách có tài khoản web gắn với hồ sơ Sesame và đăng nhập lại được.",
         "steps": [
-            "Khách booth quét QR ở máy, nhập OTP là có tài khoản. Lần sau đăng nhập web bằng số điện thoại và OTP, phiên giữ 24 giờ.",
+            "Khách mới tại booth quét QR, nhập mã OTP từ máy booth và đặt mật khẩu. Những lần sau khách đăng nhập web bằng số điện thoại và mật khẩu.",
             "Với đường mã mời, Mini App xin mã 6 ký tự hạn 7 ngày. Khách nhập mã, tên, số điện thoại và mật khẩu trên web. API invites/redeem dành cho phương án backend riêng.",
             "Đăng nhập rồi kiểm tra hồ sơ đã liên kết. Khi mã đã dùng hãy hướng dẫn đăng nhập, nếu hết hạn hãy lấy mã mới."
         ],
@@ -587,22 +602,26 @@
         ],
         "block": "",
         "state": 1,
-        "why": "Khách booth vào bằng OTP và đăng nhập lại bằng OTP đã nối đủ. Đường mã mời còn thiếu Mini App gọi API cấp mã. OTP chưa gửi được tới khách, xem mục nhận ảnh bằng OTP.",
+        "why": "Khách đăng nhập web bằng số điện thoại và mật khẩu, OTP chỉ dùng lần đầu ở booth. Web còn nhánh đăng nhập OTP mà Core bản mới đã gỡ. Đường mã mời còn thiếu Mini App gọi API cấp mã.",
         "parts": {
             "lemo": {
                 "state": 6,
                 "area": "Core",
-                "why": "Đã có đăng nhập bằng OTP hoặc mật khẩu, chuyển phiên từ Mini App, cấp và đổi mã mời, đăng xuất và đọc hồ sơ. Chưa có đổi mật khẩu, khách quên mật khẩu thì dùng OTP."
+                "why": "Đã có đăng nhập bằng mật khẩu, chuyển phiên từ Mini App, cấp và đổi mã mời, đăng xuất và đọc hồ sơ. Đổi mật khẩu và cấp lại khi quên đã code xong, lên main cùng bản OTP mới."
             },
             "team": {
                 "state": 1,
                 "area": "Mini App · Cộng đồng",
-                "why": "Web đã có đăng nhập OTP, trang /sso và ô mã mời. Mini App chưa gọi API cấp mã mời.",
+                "why": "Web có trang /sso và ô mã mời, còn nhánh đăng nhập OTP cũ. Mini App chưa gọi API cấp mã mời.",
                 "missing": [
                     {
                         "who": "Tín",
+                        "what": "Gỡ nhánh đăng nhập OTP cũ trên web. Thêm màn đổi mật khẩu cho khách dùng mật khẩu tạm."
+                    },
+                    {
+                        "who": "Tín",
                         "what": "Mini App gọi POST /mini-app/community-invites và hiện mã 6 ký tự kèm nút mở web. Khách từ shop cần mã này để vào web.",
-                        "wait": "Lead chốt còn dùng mã mời hay chuyển hết sang OTP"
+                        "wait": "Lead chốt phương án dùng mã mời cho khách từ shop"
                     }
                 ]
             }
@@ -760,20 +779,13 @@
             "Bài vừa khôi phục vẫn ẩn cho tới khi có thao tác hiện. Khách không xóa được bài đang bị ẩn hoặc đã bị gỡ. Bài đang bị báo cáo mà khách tự xóa thì vẫn được giữ để tra cứu và không ai khôi phục được."
         ],
         "block": "",
-        "state": 1,
-        "why": "Core và Admin đã duyệt bài, xử lý báo cáo, quản lý hiển thị và khóa/mở khóa thành viên web. Các ca che lý do khóa, dữ liệu màn hình cũ và lý do sau khi cắt khoảng trắng cần được xác minh lại trước khi bàn giao.",
+        "state": 6,
+        "why": "Core và Admin đã duyệt bài, xử lý báo cáo, quản lý hiển thị và khóa, mở khóa thành viên. Khóa giữ tới khi được mở, Operator gửi và ADMIN duyệt. Phần che số điện thoại trong lý do khóa đã qua test, chờ lên main cùng bản OTP mới.",
         "parts": {
             "lemo": {
-                "state": 1,
+                "state": 6,
                 "area": "Core · Admin",
-                "why": "Core và Admin đã duyệt bài, xử lý báo cáo, quản lý hiển thị và khóa/mở khóa thành viên web. Các ca che lý do khóa, dữ liệu màn hình cũ và lý do sau khi cắt khoảng trắng cần được xác minh lại trước khi bàn giao.",
-                "missing": [
-                    {
-                        "who": "Lemo, James",
-                        "what": "Xác nhận ba ca hồi quy và chốt thời hạn, phạm vi khóa cùng yêu cầu audit.",
-                        "wait": "Chờ xác nhận nghiệp vụ và kiểm thử"
-                    }
-                ]
+                "why": "Đã xong duyệt bài, báo cáo, khóa và mở khóa. Yêu cầu mở khóa cũ không mở nhầm lần khóa mới. Số điện thoại gõ trong lý do khóa được che với Operator và Viewer."
             },
             "team": {
                 "state": 6,
@@ -1119,13 +1131,8 @@
             "lemo": {
                 "state": 6,
                 "area": "Core · Admin",
-                "why": "Core, migration và Admin đã merge. Vận hành còn cần áp dụng migration đúng môi trường và chốt thời gian lưu.",
+                "why": "Core, migration và Admin đã merge. Còn phối hợp với Abbott chốt thời gian lưu địa chỉ.",
                 "missing": [
-                    {
-                        "who": "Lemo",
-                        "what": "Chạy migration AddRewardDelivery trước khi cập nhật Core và kiểm tra lại danh sách đơn.",
-                        "wait": "Chờ lịch triển khai"
-                    },
                     {
                         "who": "Abbott, Lemo",
                         "what": "Chốt thời hạn lưu và quy trình xóa địa chỉ giao quà.",
@@ -1135,13 +1142,18 @@
             },
             "team": {
                 "state": 1,
-                "area": "Cộng đồng",
+                "area": "Cộng đồng · Vận hành",
                 "why": "Web đã có xác nhận đổi quà và gửi giá điểm. Cần nối luồng điền và sửa địa chỉ.",
                 "missing": [
                     {
                         "who": "Tín",
                         "what": "Thêm trường delivery cho quà hiện vật, danh sách đơn và cập nhật địa chỉ theo canEditDelivery.",
                         "wait": "Core đã có API"
+                    },
+                    {
+                        "who": "Chưa giao",
+                        "what": "Chạy migration AddRewardDelivery trước khi cập nhật Core và kiểm tra lại danh sách đơn.",
+                        "wait": "Chờ lịch triển khai"
                     }
                 ]
             }
@@ -1742,27 +1754,25 @@
         "why": "Infra đã có sao lưu, khôi phục, image chạy Core, worker và Admin, cùng bộ thử tải. Cần diễn tập lại theo phiên bản triển khai và chốt tên miền, quy mô tải, ngưỡng đạt.",
         "parts": {
             "lemo": {
-                "state": 1,
+                "state": 6,
                 "area": "Infra · Core · Admin",
-                "why": "Đã viết và chạy thử sao lưu, khôi phục có đối chiếu, image production, hướng dẫn cập nhật và quay về bản cũ, bộ thử tải. Code đã ở main từ 30/12.",
+                "why": "Đã chuẩn bị image chạy Core, worker và Admin, bộ thử tải và hướng dẫn quay lui. Đã chạy thử sao lưu và khôi phục có đối chiếu. Mã nguồn đã ở main từ 30/12."
+            },
+            "team": {
+                "state": 1,
+                "area": "Face · Vận hành",
+                "why": "Face có cấu hình production và API kiểm tra. Tài liệu phát hành của Face vẫn ghi đang bị chặn. Phần máy chủ thật chờ phân công.",
                 "missing": [
                     {
-                        "who": "Lemo",
+                        "who": "Chưa giao",
                         "what": "Cài lên máy chủ thật, cấu hình HTTPS và tên miền, đặt lịch sao lưu và nơi chứa bản sao ngoài máy chủ.",
                         "wait": "Biết dùng máy chủ và tên miền nào"
                     },
                     {
-                        "who": "Lemo",
+                        "who": "Chưa giao",
                         "what": "Thử tải lại trên máy chủ thật với Face thật. Kết quả hiện tại đo trên máy phát triển với Face giả.",
                         "wait": "James chốt mức tải cần đạt"
-                    }
-                ]
-            },
-            "team": {
-                "state": 1,
-                "area": "Face",
-                "why": "Face có cấu hình production và API kiểm tra. Tài liệu phát hành của Face vẫn ghi đang bị chặn.",
-                "missing": [
+                    },
                     {
                         "who": "Hùng",
                         "what": "Hoàn tất danh sách trong docs/release-checklist.md: HTTPS, khóa JWT, thử camera thật và thử khôi phục dữ liệu."
@@ -1776,33 +1786,26 @@
         "id": "risk",
         "name": "Rà soát shop bất thường",
         "people": "Lemo, Anh Sơn, Vận hành",
-        "api": ["A151", "A152", "A026"],
+        "api": ["A225", "A151", "A152", "A026"],
         "ref": "plan",
-        "goal": "Xây dựng cách chọn shop cần kiểm tra dựa trên dữ liệu có thể đối chiếu.",
+        "goal": "Chỉ ra shop nên xem trước dựa trên số lượt quét có thể đối chiếu lại.",
         "steps": [
-            "Chọn kỳ và shop. Thu thập số lượt đăng ký, số lần bị chặn, lý do trùng và lượt xác minh không đạt.",
-            "Đối chiếu mẫu số của từng tỷ lệ. Kiểm tra lỗi thiết bị, mất kết nối và lưu lượng thấp trước khi phân loại.",
-            "Mở từng bằng chứng liên quan, ghi người phụ trách và kết luận. Cảnh báo chỉ là tín hiệu để xem xét."
+            "Mở Hậu kiểm, tab Shop cần kiểm tra. Chọn kỳ rồi xếp shop theo tỷ lệ từ chối, voucher đã dùng hoặc sai mặt.",
+            "Bấm tên shop, chọn dấu hiệu và đọc từng lượt cần xem lại. Shop ít lượt quét hiện Chưa đủ dữ liệu nên không kết luận từ tỷ lệ.",
+            "Mở ảnh của lượt cần xem, so ảnh tại shop với ảnh ở booth, rồi ghi người phụ trách và kết luận ngoài hệ thống."
         ],
         "checks": [
-            "Có ngưỡng được duyệt và dữ liệu nguồn tái lập được.",
-            "Shop ít lượt không bị kết luận tự động."
+            "Số lượt của shop khớp với danh sách lượt quét trong cùng kỳ.",
+            "Shop ít lượt hiện Chưa đủ dữ liệu, không hiện tỷ lệ."
         ],
         "block": "",
-        "state": 0,
-        "why": "Có thể tra cứu thủ công qua báo cáo và nhật ký. Chưa thấy chức năng xếp loại shop theo ngưỡng hoặc màn hình chuyên biệt. Cảnh báo từng phiên booth là nghiệp vụ khác.",
+        "state": 1,
+        "why": "Core và Admin đã có tab Shop cần kiểm tra trên main từ 01/01. Trang chỉ đưa số liệu, chưa tự xếp loại shop vì chưa chốt ngưỡng.",
         "parts": {
             "lemo": {
-                "state": 7,
+                "state": 6,
                 "area": "Core · Admin",
-                "why": "Đã có dữ liệu tra cứu, chưa có báo cáo xếp loại riêng. Chờ xác nhận bộ tiêu chí và ngưỡng.",
-                "missing": [
-                    {
-                        "who": "Lemo",
-                        "what": "Làm báo cáo xếp loại shop theo ngưỡng và màn hình riêng trên Admin.",
-                        "wait": "Chốt tiêu chí và ngưỡng"
-                    }
-                ]
+                "why": "Đã có số lượt quét theo shop, các dấu hiệu, danh sách lượt cần xem lại và ảnh để so. Người xem tự kết luận từ số liệu."
             },
             "team": {
                 "state": 7,
@@ -1811,7 +1814,7 @@
                 "missing": [
                     {
                         "who": "Anh Sơn · James",
-                        "what": "Chốt dấu hiệu nào là bất thường và ngưỡng cảnh báo.",
+                        "what": "Chốt có cần hệ thống tự xếp loại shop không. Nếu có thì chốt dấu hiệu và ngưỡng cảnh báo.",
                         "wait": "Anh Sơn và James chốt ngưỡng"
                     }
                 ]

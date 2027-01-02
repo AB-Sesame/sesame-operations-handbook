@@ -348,8 +348,8 @@
         "system": "Sesame Core",
         "title": "Theo dõi phiên chụp",
         "perm": "",
-        "why": "Core trả trạng thái, lý do chụp lại và kết quả khách mới hay khách cũ. Mini App hỏi mỗi 2 giây và hiện đúng kết quả.",
-        "state": 8
+        "why": "Core trả trạng thái, lý do chụp lại và kết quả khách mới hay khách cũ. Bản mới thêm otp gồm mã, ba số cuối và hạn, chờ lên main. Mini App hỏi mỗi 2 giây và hiện đúng kết quả, chưa hiện otp.",
+        "state": 1
     },
     {
         "id": "A037",
@@ -1943,7 +1943,7 @@
         "system": "Sesame Core",
         "title": "Yêu cầu mã OTP để nhận ảnh",
         "perm": "",
-        "why": "Core tạo mã 5 phút, cách nhau 60 giây, tối đa 5 mã mỗi giờ. Chưa nối SMS hoặc ZNS, Admin xem mã trong lúc thử. Web và Mini App đã gọi.",
+        "why": "Core tạo mã 5 phút cho số chưa có tài khoản và hiện trên máy booth, mỗi phút một mã, mỗi giờ năm mã. Số đã có tài khoản nhận phoneExists true và không có mã. Chờ lên main. Web và Mini App đã gọi theo cách cũ, cần chuyển sang đăng nhập khi phoneExists true.",
         "state": 1
     },
     {
@@ -1954,8 +1954,8 @@
         "system": "Sesame Core",
         "title": "Nhập OTP nhận tài khoản, ảnh và voucher",
         "perm": "",
-        "why": "Core tạo tài khoản, gắn ảnh và xét voucher trong một lần. Mật khẩu không bắt buộc. Nhập sai 5 lần thì khóa 15 phút. Web và Mini App đã gọi, Mini App gửi thêm zaloDeviceId.",
-        "state": 8
+        "why": "Core tạo tài khoản, gắn ảnh và xét voucher trong một lần. Bản mới bắt buộc mật khẩu, sai 5 lần thì khóa 15 phút. Chờ lên main. Web và Mini App đã gọi, nhưng mật khẩu còn để tùy chọn. Mini App gửi thêm zaloDeviceId.",
+        "state": 1
     },
     {
         "id": "A186",
@@ -1996,31 +1996,9 @@
         "path": "/api/v1/admin/community/otps",
         "caller": "Admin",
         "system": "Sesame Core",
-        "title": "Tra OTP đăng nhập và OTP nhận ảnh",
+        "title": "Tra mã OTP nhận ảnh",
         "perm": "customers.read",
-        "why": "Tab Mã OTP đã nối. Có mã đăng nhập và mã nhận ảnh. Chỉ ADMIN đọc được mã gốc khi OTP_ADMIN_PREVIEW_ENABLED bật ở môi trường thử.",
-        "state": 8
-    },
-    {
-        "id": "A190",
-        "method": "POST",
-        "path": "/api/v1/community/auth/otp/request",
-        "caller": "Web Cộng đồng",
-        "system": "Sesame Core",
-        "title": "Xin mã OTP để đăng nhập web",
-        "perm": "",
-        "why": "Core đã có xử lý. Chưa nối SMS hoặc ZNS nên mã chưa tới được khách. Web đã gọi.",
-        "state": 1
-    },
-    {
-        "id": "A191",
-        "method": "POST",
-        "path": "/api/v1/community/auth/otp/verify",
-        "caller": "Web Cộng đồng",
-        "system": "Sesame Core",
-        "title": "Đăng nhập web bằng OTP",
-        "perm": "",
-        "why": "Core mở phiên 24 giờ. Số chưa có tài khoản nhận ACCOUNT_NOT_FOUND. Web đã gọi.",
+        "why": "Tab Mã OTP trên Admin dùng để tra khi khách nhập mã không được. Chỉ ADMIN thấy số đầy đủ, mã gốc chỉ hiện khi bật OTP_ADMIN_PREVIEW_ENABLED.",
         "state": 8
     },
     {
@@ -2330,5 +2308,60 @@
         "perm": "",
         "why": "Gửi đủ năm trường địa chỉ. Sai dữ liệu trả 400, không còn cho sửa trả 409 và sai chủ đơn trả 404. Web chưa gọi route này.",
         "state": 6
+    },
+    {
+        "id": "A221",
+        "method": "POST",
+        "path": "/api/v1/community/me/photos/claim",
+        "caller": "Web Cộng đồng",
+        "system": "Sesame Core",
+        "title": "Nhận ảnh khi đã có tài khoản",
+        "perm": "",
+        "why": "Khách đã đăng nhập gửi claimCode để nhận ảnh vào tài khoản. Chờ lên main cùng bản OTP mới. Mini App và web chưa gọi.",
+        "state": 1
+    },
+    {
+        "id": "A222",
+        "method": "POST",
+        "path": "/api/v1/community/auth/password",
+        "caller": "Web Cộng đồng",
+        "system": "Sesame Core",
+        "title": "Đổi mật khẩu tài khoản web",
+        "perm": "",
+        "why": "Đổi mật khẩu bằng mật khẩu hiện tại hoặc mật khẩu tạm, đăng xuất mọi máy và nhận phiên mới. Chờ lên main cùng bản OTP mới. Web chưa gọi.",
+        "state": 1
+    },
+    {
+        "id": "A223",
+        "method": "POST",
+        "path": "/api/v1/admin/community/members/:id/reset-password",
+        "caller": "Admin",
+        "system": "Sesame Core",
+        "title": "Cấp mật khẩu tạm cho khách quên mật khẩu",
+        "perm": "sensitive_data.read",
+        "why": "ADMIN nhập lý do và mật khẩu của chính mình. Core trả mật khẩu tạm một lần, hạn 24 giờ, và đăng xuất khách khỏi mọi máy. Admin đã nối. Chờ lên main cùng bản OTP mới.",
+        "state": 1
+    },
+    {
+        "id": "A224",
+        "method": "POST",
+        "path": "/api/v1/admin/community/members/:id/open-old-wallet",
+        "caller": "Admin",
+        "system": "Sesame Core",
+        "title": "Mở ví voucher cũ sau khi xác minh khách",
+        "perm": "sensitive_data.read",
+        "why": "ADMIN xác minh khách rồi mở ví voucher cũ của số đó. Không có ví chờ mở thì trả 409. Admin đã nối. Chờ lên main cùng bản OTP mới.",
+        "state": 1
+    },
+    {
+        "id": "A225",
+        "method": "GET",
+        "path": "/api/v1/admin/reports/shop-scans",
+        "caller": "Admin",
+        "system": "Sesame Core",
+        "title": "Số lượt quét theo shop và lượt cần xem lại",
+        "perm": "post_evaluation.read",
+        "why": "Trả số lượt quét, tỷ lệ từng dấu hiệu theo shop và danh sách lượt cần xem lại. Admin đã nối ở tab Shop cần kiểm tra.",
+        "state": 8
     }
 ]
