@@ -1343,37 +1343,6 @@
                 }
             }
 
-            .library-summary {
-                display: grid;
-                grid-template-columns: repeat(4, minmax(0, 1fr));
-                gap: 12px;
-                margin: 4px 0 12px;
-            }
-            .library-summary button {
-                display: flex;
-                align-items: flex-start;
-                flex-direction: column;
-                gap: 3px;
-                background: var(--card);
-                border: 1px solid var(--line);
-                padding: 14px 18px;
-                color: var(--muted);
-                font-size: 12px;
-            }
-            .library-summary button:hover {
-                border-color: var(--accent);
-            }
-            .library-summary strong {
-                font-size: 27px;
-                color: var(--accent);
-                line-height: 1.1;
-            }
-            .library-summary button:first-child strong {
-                color: var(--mint);
-            }
-            .status-source {
-                font-size: 13px;
-            }
             .content-heading {
                 font-size: 20px;
                 margin: 22px 0 10px;
@@ -1396,14 +1365,12 @@
                 margin-bottom: 6px;
             }
             @media (max-width: 780px) {
-                .library-summary {
-                    grid-template-columns: repeat(2, 1fr);
-                }
                 .workflow-notes {
                     grid-template-columns: 1fr;
                     gap: 0;
                 }
             }
+            /* __PROGRESS_STYLES__ */
         </style>
     </head>
     <body>
@@ -1439,10 +1406,11 @@
                         aria-label="Danh mục"
                     >
                         ~Menu~</button
-                    ><button data-act="all">~House~</button>~ChevronRight~<em
-                        id="section"
-                    ></em
-                    >~ChevronRight~<b id="crumb"></b>
+                    ><button data-act="all" aria-label="Trang chủ">
+                        ~House~</button
+                    >~ChevronRight~<em id="section"></em>~ChevronRight~<b
+                        id="crumb"
+                    ></b>
                 </div>
                 <div class="bar">
                     <button
@@ -1470,7 +1438,7 @@
                     </button>
                 </div>
             </header>
-            <main>
+            <main id="handbook-main">
                 <div class="hero">
                     <div class="copy" id="hero"></div>
                     <svg class="art" viewBox="0 0 365 208" aria-hidden="true">
@@ -1878,7 +1846,7 @@
                 $('nav').innerHTML =
                     '<div class="label">Thư viện</div>' +
                     button(
-                        ic('LayoutGrid') + 'Tất cả nghiệp vụ',
+                        ic('LayoutGrid') + 'Tiến độ & thư viện',
                         'all',
                         library ? 'active' : '',
                     ) +
@@ -2087,99 +2055,45 @@
                     .join('');
             }
             __SCRIPT__;
-            function libraryPage() {
-                const list =
-                    filter === 'images'
-                        ? [
-                              sample,
-                              ...flows.filter(
-                                  (x) => special[x.id] && x.id !== 'reconcile',
-                              ),
-                          ]
-                        : flows.filter((x) => !filter || state(x) === filter);
-                $('content').innerHTML =
-                    librarySummary() +
-                    '<div class="filters">' +
-                    ['', '6', '1', '0', 'closed', 'images']
-                        .map((k) =>
-                            button(
-                                (states[k] || (k ? 'Có ảnh' : 'Tất cả')) +
-                                    ' · ' +
-                                    (k === 'images'
-                                        ? Object.keys(special).length
-                                        : flows.filter(
-                                              (x) => !k || state(x) === k,
-                                          ).length),
-                                'filter' + k,
-                                k === filter ? 'on' : '',
-                            ),
-                        )
-                        .join('') +
-                    '</div><div class="cards">' +
-                    list
-                        .map(
-                            (x) =>
-                                '<a href="#' +
-                                x.id +
-                                '"><small>' +
-                                names[x.g] +
-                                '</small><b>' +
-                                esc(x.name) +
-                                '</b><small>' +
-                                states[state(x)] +
-                                ' · ' +
-                                x.api.length +
-                                ' API</small></a>',
-                        )
-                        .join('') +
-                    '</div>';
-            }
+            __PROGRESS_SCRIPT__;
+            // Trang chủ dùng dashboard; các liên kết bài hướng dẫn tiếp tục dùng bố cục đọc.
             function render() {
                 menu();
                 const s = tour(),
-                    name = library ? 'Thư viện nghiệp vụ' : f.name;
+                    name = library ? 'Tiến độ dự án' : f.name;
+                $('handbook-main').classList.toggle('dashboard', library);
                 $('section').textContent = library ? 'Sesame' : names[f.g];
                 $('crumb').textContent = library
-                    ? 'Thư viện'
+                    ? 'Tiến độ & thư viện'
                     : f === sample
                       ? 'Đối soát voucher'
                       : name;
                 document.title = name + ' · Sesame';
-                $('hero').innerHTML =
-                    '<div class="kicker">' +
-                    ic(library ? 'Library' : s ? 'BookOpen' : 'Layers') +
-                    (library
-                        ? 'Sesame Handbook'
-                        : s
-                          ? 'Hướng dẫn thao tác'
-                          : 'Cẩm nang nghiệp vụ') +
-                    '</div><h1>' +
-                    esc(name) +
-                    '</h1><p>' +
-                    esc(
-                        library
-                            ? 'Tra cứu theo nhóm, tình trạng triển khai hoặc chọn bài có ảnh chụp trực tiếp từ giao diện Admin.'
-                            : f.goal,
-                    ) +
-                    '</p><div class="meta"><span>' +
-                    ic('Users') +
-                    esc(library ? '6 nhóm' : s ? 'Sesame Admin' : f.people) +
-                    '</span><span>' +
-                    ic('ListOrdered') +
-                    (library ? '45 nghiệp vụ' : (s?.length || 3) + ' bước') +
-                    '</span><span>' +
-                    ic(s ? 'Images' : 'Braces') +
-                    (library
-                        ? Object.keys(special).length + ' bài có ảnh'
-                        : s
-                          ? 'Có ảnh thao tác'
-                          : f.api.length + ' API') +
-                    '</span></div>';
                 $('tabs').innerHTML = '';
                 if (library) {
+                    $('hero').innerHTML = progressHero();
                     libraryPage();
                     return;
                 }
+                $('hero').innerHTML =
+                    '<div class="kicker">' +
+                    ic(s ? 'BookOpen' : 'Layers') +
+                    (s ? 'Hướng dẫn thao tác' : 'Cẩm nang nghiệp vụ') +
+                    '</div><h1>' +
+                    esc(name) +
+                    '</h1><p>' +
+                    esc(f.goal) +
+                    '</p><div class="meta"><span>' +
+                    ic('Users') +
+                    esc(s ? 'Sesame Admin' : f.people) +
+                    '</span><span>' +
+                    ic('ListOrdered') +
+                    (s?.length || 3) +
+                    ' bước' +
+                    '</span><span>' +
+                    ic(s ? 'Images' : 'Braces') +
+                    (s ? 'Có ảnh thao tác' : f.api.length + ' API') +
+                    '</span></div>';
                 let opts = [
                     [0, 'BookOpen', s ? 'Hướng dẫn có ảnh' : 'Hướng dẫn'],
                     ...(f === sample
@@ -2238,9 +2152,10 @@
                                   .join('') +
                               '</div>';
             }
+            // Mở dashboard ở URL gốc và giữ các mã bài viết dùng để chia sẻ trước đây.
             function show() {
                 const id = location.hash.slice(1);
-                library = id === 'library';
+                library = !id || id === 'library';
                 f = all.find((x) => x.id === id) || sample;
                 step = tab = 0;
                 group = f === sample ? -1 : f.g;
@@ -2333,7 +2248,9 @@
                 else if ($('tabs').getBoundingClientRect().top < 0)
                     $('tabs').scrollIntoView();
             }
+            // Ưu tiên điều khiển của dashboard tại trang chủ, các lệnh đọc bài xử lý riêng.
             function act(a) {
+                if (library && handleProgressAction(a)) return;
                 if (a === 'menu') document.body.classList.add('drawer');
                 if (a === 'light')
                     $('theme').innerHTML = ic(
@@ -2365,10 +2282,11 @@
                         .querySelector('[data-act="' + a + '"]')
                         .scrollIntoView({ block: 'nearest' });
                 }
-                if (a === 'all' || a.startsWith('filter')) {
-                    filter = a === 'all' ? '' : a.slice(6);
+                if (a === 'all') {
+                    filter = '';
+                    selectedMemberId = '';
                     closeModal();
-                    if (location.hash === '#library') show();
+                    if (library) show();
                     else location.hash = 'library';
                 }
                 if (a.startsWith('tab')) {
@@ -2404,7 +2322,13 @@
                 if (e.key === 'Escape')
                     document.body.classList.remove('drawer');
                 if ($('finder').open) return;
-                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                // Chỉ bắt phím chuyển bước khi đang đọc hướng dẫn ảnh.
+                if (
+                    !library &&
+                    !tab &&
+                    tour() &&
+                    (e.key === 'ArrowRight' || e.key === 'ArrowLeft')
+                ) {
                     e.preventDefault();
                     go(step + (e.key === 'ArrowRight' ? 1 : -1));
                 }

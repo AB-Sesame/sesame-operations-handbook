@@ -147,9 +147,11 @@ const licenses = (
 )
     .join('\n\n')
     .replaceAll('--', '—');
-const [html, script] = await Promise.all([
+const [html, script, progressScript, progressStyles] = await Promise.all([
     read(src, 'template.html'),
     read(src, 'handbook.js'),
+    read(src, 'progress.js'),
+    read(src, 'progress.css'),
 ]);
 const template = html
     .replace(
@@ -160,7 +162,9 @@ const template = html
         assert(Object.hasOwn(icons, key), 'Thiếu biểu tượng ' + key);
         return icons[key];
     })
-    .replace('__SCRIPT__;', () => script);
+    .replace('__SCRIPT__;', () => script)
+    .replace('__PROGRESS_SCRIPT__;', () => progressScript)
+    .replace('/* __PROGRESS_STYLES__ */', () => progressStyles);
 const model = {
     flows,
     api,
